@@ -1,0 +1,120 @@
+# TrayLine roadmap
+
+Current milestone: **M0**. Agents take the first unchecked task in the current milestone. See [AGENTS.md](AGENTS.md).
+
+## End goal
+
+A polished, deployed, judge-ready TrayLine, submitted to Arbiter Hacks V1 by Dec 20, 2026, 9:00pm PT, with a real chance at the Rethinking Waste theme track.
+
+The theme is the product: photograph leftover trays, estimate edible waste, recommend the next cook, and keep a ledger of waste and diversion.
+
+## Definition of done
+
+- A public demo URL loads the sample cafeteria with no API key. Capture, the tray reading, Today, Plan, and Ledger all work on a phone.
+- Plan shows “Friday pizza leftovers were 22%. Cook two fewer pans.” on a fresh sample load, and a judge can reach that sentence in under 60 seconds.
+- `npm test`, `npm run lint`, and `npm run build` pass.
+- Empty, loading, and error states are real screens, not blank pages.
+- No personal names, school names, ages, locations, or email addresses anywhere in the repo or the UI. Public credit is the handle Xirc only.
+- The Devpost submission and the demo video are filed by the owner before the deadline. Those two tasks are owner-only.
+
+## M0 — Public repo and Vercel deploy
+
+**Dec 8, 2026.**
+
+- [x] `vercel.json` builds with `npm run build`, outputs `dist`, and rewrites non-API routes to `index.html`.
+  - Acceptance: the file matches the Deploy table in [README.md](README.md).
+- [ ] The Xirc-authored history is on `main` of the public GitHub repo.
+  - Acceptance: `git log` on GitHub `main` shows Xirc as the only author and committer name, and the tree includes this roadmap.
+- [ ] A Vercel project is connected to that repo with the Vite preset, install `npm install`, build `npm run build`, output `dist`.
+  - Acceptance: a production deployment succeeds. `OPENAI_API_KEY` is unset.
+- [ ] The deployed site serves the demo.
+  - Acceptance: `/` shows the Sample data banner and **Log the Friday pizza sample**. `/api/status` returns `liveAnalysis: false` and does not include a key. A sample image under `/samples/` returns 200.
+
+## M1 — Product polish
+
+**Dec 9–11, 2026.** Mostly the mobile capture flow, the empty, loading, and error states, and the copy.
+
+What already exists: `CapturePage` has camera capture and upload, a loading note, and an error note. `EmptyState` is used for an empty day, an empty ledger, an empty plan, and a missing tray. The phone layout uses a bottom nav and a header **Menu setup** link.
+
+- [x] Capture offers **Take a photo** (`capture="environment"`) and **Upload a photo**.
+  - Acceptance: both inputs are in `src/pages/CapturePage.tsx`.
+- [x] Capture shows a loading state and an error message.
+  - Acceptance: `LoadingNote` and `ErrorNote` render from that page.
+- [x] Empty states exist for no trays on the selected date, no service days, an empty ledger, an empty plan, and an unknown tray id.
+  - Acceptance: each of those screens renders `EmptyState` with a way back to capture or menu setup.
+- [ ] Phone pass on capture at about 390px wide.
+  - Acceptance: **Take a photo**, **Log the Friday pizza sample**, and the sample cards sit above the bottom nav. The date field does not overflow the screen. No horizontal scroll on the page.
+- [ ] Failed photo reads name the next step.
+  - Acceptance: an unreadable file, a file over the size limit, and a live analysis attempt with no key each show an error that points at the sample trays. The message can be cleared. Sample logging still works.
+- [ ] Copy pass on Capture, Today, Plan, Ledger, and Menu.
+  - Acceptance: the five screens use the same kitchen words (tray, portion, pan, buffer, edible). No placeholder or developer notes remain in the UI.
+- [ ] Tray reading is usable on a phone without hunting for the formula.
+  - Acceptance: after **Log the Friday pizza sample**, the photo, edible and inedible totals, and the pizza formula are on screen before a long scroll, at 390px wide.
+
+## M2 — Demo story
+
+**Dec 11–12, 2026.** A judge understands the Friday pizza story in under 60 seconds.
+
+What already exists: `test/cookPlan.test.ts` locks the sentence “Friday pizza leftovers were 22%. Cook two fewer pans.” `CapturePage` has **Log the Friday pizza sample**. `Shell` shows the Sample data banner on every screen. Logging that sample adds a tray and can move the Friday average off 22%.
+
+- [x] Fresh sample data produces the Friday pizza sentence.
+  - Acceptance: `npm test` covers that headline for the seeded Fridays and a 14-pan, 8% buffer plan.
+- [x] Capture has one obvious sample action for that story.
+  - Acceptance: **Log the Friday pizza sample** is on the capture screen and opens a tray reading.
+- [x] The sample label is on every screen.
+  - Acceptance: `Shell` renders the Sample data banner for the seeded history.
+- [ ] A first-run path of three stops, with a visible next step on each.
+  - Acceptance: from a fresh load, a person can go sample tray, then the formula, then the Plan sentence, using on-screen buttons only. No README required. A cold run of that path is under 60 seconds.
+- [ ] The 22% sentence stays intact until the judge has seen it.
+  - Acceptance: opening the demo does not change the seeded Friday average before Plan is shown, or the UI states that logging another Friday tray will change the average and offers a way to view the plan first.
+
+## M3 — Quality
+
+**Dec 12–14, 2026.** Accessibility, performance, tests, and a clean console.
+
+What already exists: focus-visible rings and `prefers-reduced-motion` in `src/styles.css`, a skip link, chart `aria-label`s, tray slider `aria-valuetext`, and 32 Vitest tests for estimation, the cook plan, the ledger, and vision parsing. Sample-card images in the capture grid use empty alt text because the title sits beside them.
+
+- [x] Focus rings and reduced motion are styled.
+  - Acceptance: `src/styles.css` contains `:focus-visible` and `prefers-reduced-motion`.
+- [ ] Keyboard pass.
+  - Acceptance: from the skip link, a keyboard user can reach capture, log a sample tray, change a fill slider, and open Plan, Today, Ledger, and Menu without a pointer.
+- [ ] Contrast pass on the banner, waste numbers, and buttons.
+  - Acceptance: text that carries meaning meets WCAG AA against its background, including the amber sample banner and the green nav state.
+- [ ] Alt text pass.
+  - Acceptance: every informative image has a text alternative. Decorative images stay `alt=""` only when the adjacent text names the same tray.
+- [ ] Console is clean in demo mode.
+  - Acceptance: Capture, Today, Plan, Ledger, Menu, and one tray reading load with no console errors or warnings, with no API key set.
+- [ ] Client bundle does not call the vision API host.
+  - Acceptance: `npm run build` output contains no request URL for the vision provider. Live analysis remains a call to `/api/analyze`.
+- [ ] Tests cover any logic added in M1 or M2.
+  - Acceptance: `npm test`, `npm run lint`, and `npm run build` pass. New branching in estimation, the cook plan, or the ledger has a test.
+
+## Code freeze
+
+**Dec 14, 2026.** The owner has finals Dec 15–18. During the freeze, agents ship only a fix for a broken demo, a broken build, or a broken deploy. No new features, no dependency upgrades, no visual redesigns.
+
+## M4 — Video and Devpost
+
+**Dec 19–20, 2026. Owner only. Not for agents.**
+
+- [ ] Record the demo from [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) and upload it. Owner only.
+- [ ] Submit the Devpost project using [SUBMISSION.md](SUBMISSION.md), including the theme paragraph and the AI disclosure. Owner only.
+- [ ] Confirm the public demo URL is the one in the submission. Owner only.
+
+## Stretch
+
+Not required for the deadline. Pick these up only after M3 is done and the freeze has not started.
+
+- [ ] A one-tap “line ran out” mark so a later plan can recommend more food.
+- [ ] A known-weight reference tray to check the portion table against a scale.
+- [ ] A production screen where the cook records batches actually cooked.
+- [ ] Share-table pounds entered in the same pass as the scrap photos.
+- [ ] A print stylesheet review so the Plan page is usable on paper.
+
+## Not doing
+
+- Accounts, student names, face photos, or a school directory.
+- A database or any new paid service. Optional OpenAI vision stays server-side and off unless a key is set.
+- Automatic increases to the cook plan.
+- Rewriting git history inside a task PR.
+- Force-pushing `cursor/trayline-waste-app-4183`.
