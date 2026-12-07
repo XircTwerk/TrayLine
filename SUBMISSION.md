@@ -1,6 +1,6 @@
 # TrayLine submission notes
 
-Draft copy for the Devpost listing. The product name is TrayLine. Do not add a team roster, a campus, or contact details to the public description.
+Draft copy for the Devpost listing. The product name is TrayLine. Public credit is the handle Xirc, with no real name, campus, or contact details.
 
 ## What it does
 

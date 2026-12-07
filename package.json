@@ -2,6 +2,7 @@
   "name": "trayline",
   "private": true,
   "version": "1.0.0",
+  "author": "Xirc",
   "type": "module",
   "scripts": {
     "dev": "vite",

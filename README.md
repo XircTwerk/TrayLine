@@ -1,5 +1,7 @@
 # TrayLine
 
+By Xirc.
+
 School cafeterias cook tomorrow from habit. Students send part of that food back on the tray, and the kitchen finds out when it is already in the trash.
 
 TrayLine is a phone-friendly web app for the scrap station. An aide photographs a leftover tray. The app estimates edible waste by food category and turns the weekday pattern into a next-day cook plan, for example: “Friday pizza leftovers were 22%. Cook two fewer pans.” A ledger keeps pounds wasted and pounds diverted over time.
@@ -71,14 +73,18 @@ To try a real photo, copy `.env.example` to `.env` and set `OPENAI_API_KEY`. Res
 
 ## Deploy
 
-The app is a static Vite build plus two serverless functions. Vercel’s hobby tier is enough. There is no database to pay for.
+Vercel, hobby tier. No database.
 
-1. Import the repository into Vercel.
-2. Framework preset: Vite. Build command: `npm run build`. Output directory: `dist`.
-3. Leave `OPENAI_API_KEY` unset if you only need the demo. Set it, and optionally `OPENAI_VISION_MODEL`, to enable live photos.
-4. Deploy. `vercel.json` rewrites non-API routes to `index.html` and leaves `/api/*` on the functions.
+| Setting | Value |
+| --- | --- |
+| Framework preset | Vite |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Install command | `npm install` |
 
-`GET /api/status` returns `{ "liveAnalysis": false, "provider": "openai", "model": "gpt-4o-mini" }` when no key is configured. It does not return the key.
+`vercel.json` sets that build and output, rewrites every non-API route to `index.html`, and leaves `/api/*` on the Node functions.
+
+`OPENAI_API_KEY` is optional. Leave it unset and the demo still runs. Set it, and optionally `OPENAI_VISION_MODEL`, only in the Vercel project environment. The key stays on the server. Do not use a `VITE_` name.
 
 ## What the sample ledger is showing
 
