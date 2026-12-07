@@ -1,0 +1,19 @@
+Sample tray photographs
+========================
+
+The eight photographs in this folder were generated for the TrayLine demo.
+They are not photographs of a real cafeteria, real students, or a real service.
+Embedded generator metadata has been removed. Public credit is Xirc.
+
+Files:
+- pizza-heavy.jpg
+- pizza-crust.jpg
+- tenders.jpg
+- pasta.jpg
+- vegetables.jpg
+- clean.jpg
+- milk-fruit.jpg
+- mixed.jpg
+
+No third-party stock photo was used. The readings attached to these
+photographs are pre-measured fixtures so the demo runs without an API key.
