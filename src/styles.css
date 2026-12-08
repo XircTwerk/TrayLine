@@ -14,6 +14,8 @@
   --amber-soft: #f8f0dc;
   --shadow: 0 1px 0 rgba(28, 25, 21, 0.04), 0 12px 32px rgba(80, 55, 20, 0.06);
   --radius: 18px;
+  --bottom-nav-button-height: 52px;
+  --bottom-nav-height: calc(var(--bottom-nav-button-height) + 15px + env(safe-area-inset-bottom));
   --sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
   --serif: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
   color: var(--ink);
@@ -25,6 +27,7 @@
 
 * { box-sizing: border-box; }
 html, body, #root { min-height: 100%; }
+html { scroll-padding-bottom: calc(var(--bottom-nav-height) + 8px); }
 body {
   margin: 0;
   background:
@@ -100,7 +103,7 @@ h3 { font-size: 1.15rem; }
 .sample-banner strong { font-weight: 650; }
 
 .main {
-  padding: 8px 16px 108px;
+  padding: 8px 16px calc(var(--bottom-nav-height) + 41px);
   max-width: 1120px;
 }
 .page { display: grid; gap: 18px; }
@@ -395,7 +398,7 @@ legend { padding: 0 6px; color: var(--ink-soft); font-size: 0.85rem; }
   z-index: 10;
 }
 .nav-btn {
-  min-height: 52px;
+  min-height: var(--bottom-nav-button-height);
   border-radius: 12px;
   display: grid;
   justify-items: center;
@@ -471,6 +474,7 @@ legend { padding: 0 6px; color: var(--ink-soft); font-size: 0.85rem; }
 }
 
 @media (min-width: 960px) {
+  html { scroll-padding-bottom: 0; }
   .bottom-nav {
     position: fixed;
     inset: 0 auto 0 0;
