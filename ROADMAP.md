@@ -25,7 +25,7 @@ The theme is the product: photograph leftover trays, estimate edible waste, reco
   - Acceptance: the file matches the Deploy table in [README.md](README.md).
 - [x] The public GitHub repo has the existing TrayLine history on `main`.
   - Acceptance: `main` includes this roadmap and the Xirc-authored project commits. Existing author and committer metadata is accepted.
-- [ ] A Vercel project is connected to that repo with the Vite preset, install `npm install`, build `npm run build`, output `dist`.
+- [x] A Vercel project is connected to that repo with the Vite preset, install `npm install`, build `npm run build`, output `dist`.
   - Acceptance: a production deployment succeeds. `OPENAI_API_KEY` is unset.
 - [ ] The deployed site serves the demo.
   - Acceptance: `/` shows the Sample data banner and **Log the Friday pizza sample**. `/api/status` returns `liveAnalysis: false` and does not include a key. A sample image under `/samples/` returns 200.
