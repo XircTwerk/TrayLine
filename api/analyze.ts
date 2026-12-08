@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { handleAnalyze, readRequestBody, writeNodeResponse } from "../server/http";
+import { handleAnalyze, readRequestBody, writeNodeResponse } from "../server/http.js";
 
 type NodeRequest = IncomingMessage & { body?: unknown };
 

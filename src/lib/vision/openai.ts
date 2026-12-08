@@ -1,5 +1,5 @@
 import type { MenuBrief, VisionProvider, VisionRequest } from "./provider";
-import { extractJson, parseVisionResult, type ParsedVision } from "./parse";
+import { extractJson, parseVisionResult, type ParsedVision } from "./parse.js";
 
 const ENDPOINT = "https://api.openai.com/v1/chat/completions";
 

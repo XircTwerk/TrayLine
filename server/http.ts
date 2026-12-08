@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { openAIVisionProvider, safeProviderMessage } from "../src/lib/vision/openai";
+import { openAIVisionProvider, safeProviderMessage } from "../src/lib/vision/openai.js";
 import type { MenuBrief } from "../src/lib/vision/provider";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
