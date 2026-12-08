@@ -62,6 +62,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const titles: Record<string, string> = {
+      "/demo": "Judge walkthrough",
       "/today": "Kitchen board",
       "/plan": "Next cook",
       "/ledger": "Waste ledger",
@@ -93,7 +94,9 @@ export function Shell({ children }: { children: ReactNode }) {
         </button>
       </header>
       <div className="sample-banner" role="status">
-        {state.sampleHistory ? (
+        {path === "/demo" ? (
+          <p><strong>Sample data.</strong> The walkthrough uses fictional trays and leaves your ledger alone.</p>
+        ) : state.sampleHistory ? (
           <p>
             <strong>Sample data.</strong> Four weeks of a fictional cafeteria, so the demo runs with no API key and no real service.
           </p>

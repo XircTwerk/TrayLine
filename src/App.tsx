@@ -2,6 +2,7 @@ import { Component, type ReactNode } from "react";
 import { Shell } from "./components/Shell";
 import { CapturePage } from "./pages/CapturePage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { DemoPage } from "./pages/DemoPage";
 import { LedgerPage } from "./pages/LedgerPage";
 import { MenuPage } from "./pages/MenuPage";
 import { PlanPage } from "./pages/PlanPage";
@@ -28,6 +29,7 @@ function Routes() {
   if (path.startsWith("/tray/")) {
     return <TrayPage id={decodeURIComponent(path.slice("/tray/".length))} />;
   }
+  if (path === "/demo") return <DemoPage />;
   if (path === "/today") return <DashboardPage />;
   if (path === "/plan") return <PlanPage />;
   if (path === "/ledger") return <LedgerPage />;

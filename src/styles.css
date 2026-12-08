@@ -418,7 +418,51 @@ legend { padding: 0 6px; color: var(--ink-soft); font-size: 0.85rem; }
   border: 0;
 }
 
+.demo-entry {
+  background: var(--green-soft);
+  border-color: #c5ddcf;
+}
+.demo-entry h2 { margin-bottom: 4px; }
+.demo-page { max-width: 40rem; gap: 12px; }
+.demo-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.demo-steps li { border-top: 3px solid var(--line); padding-top: 5px; }
+.demo-steps [aria-current="step"] {
+  border-color: var(--green);
+  color: var(--green-ink);
+  font-weight: 700;
+}
+.demo-card .btn { width: 100%; }
+.demo-photo {
+  width: 100%;
+  height: clamp(160px, 51vw, 320px);
+  object-fit: cover;
+  border-radius: 12px;
+}
+.demo-calculation { display: grid; gap: 8px; margin: 0; }
+.demo-calculation div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--green);
+  border-radius: 0 10px 10px 0;
+  background: var(--green-soft);
+}
+.demo-calculation dt { color: var(--green-ink); }
+.demo-calculation dd { margin: 0; font-size: 1.25rem; font-weight: 650; }
+.stats.demo-plan-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
 @media (min-width: 720px) {
+  .demo-entry { grid-template-columns: 1fr auto; align-items: center; }
+  .demo-card .btn { width: fit-content; }
   .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .sample-grid { grid-template-columns: 1fr 1fr; }
   .menu-grid { grid-template-columns: 1fr 1fr; }

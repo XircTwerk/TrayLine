@@ -130,6 +130,16 @@ export function CapturePage() {
         lede="Photograph what comes back. TrayLine splits it by category, keeps the edible share, and estimates the weight from the menu portion."
       />
 
+      <section className="section demo-entry">
+        <div>
+          <h2>Judge walkthrough</h2>
+          <p className="quiet">Follow a pizza tray from photo to Friday’s cook plan in about a minute.</p>
+        </div>
+        <button type="button" className="btn primary" onClick={() => navigate("/demo")}>
+          Start walkthrough
+        </button>
+      </section>
+
       <div className="date-row">
         <label>
           Service date
@@ -218,7 +228,8 @@ export function CapturePage() {
           </button>
         </div>
         <p className="quiet">
-          Pre-measured photographs. The result is fixed, so this path never calls a vision API. {SAMPLE_CREDIT}
+          Logging the Friday pizza sample adds a tray to the ledger and can change Friday’s cook plan.
+          The walkthrough above leaves it intact. {SAMPLE_CREDIT}
         </p>
         <div className="sample-grid">
           {DEMO_PHOTOS.map((photo) => (

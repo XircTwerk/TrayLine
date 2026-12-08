@@ -63,9 +63,9 @@ What already exists: `test/cookPlan.test.ts` locks the sentence “Friday pizza 
   - Acceptance: **Log the Friday pizza sample** is on the capture screen and opens a tray reading.
 - [x] The sample label is on every screen.
   - Acceptance: `Shell` renders the Sample data banner for the seeded history.
-- [ ] A first-run path of three stops, with a visible next step on each.
+- [x] A first-run path of three stops, with a visible next step on each.
   - Acceptance: from a fresh load, a person can go sample tray, then the formula, then the Plan sentence, using on-screen buttons only. No README required. A cold run of that path is under 60 seconds.
-- [ ] The 22% sentence stays intact until the judge has seen it.
+- [x] The 22% sentence stays intact until the judge has seen it.
   - Acceptance: opening the demo does not change the seeded Friday average before Plan is shown, or the UI states that logging another Friday tray will change the average and offers a way to view the plan first.
 
 ## M3 — Quality
