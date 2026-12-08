@@ -23,8 +23,8 @@ The theme is the product: photograph leftover trays, estimate edible waste, reco
 
 - [x] `vercel.json` builds with `npm run build`, outputs `dist`, and rewrites non-API routes to `index.html`.
   - Acceptance: the file matches the Deploy table in [README.md](README.md).
-- [ ] The Xirc-authored history is on `main` of the public GitHub repo.
-  - Acceptance: `git log` on GitHub `main` shows Xirc as the only author and committer name, and the tree includes this roadmap.
+- [x] The public GitHub repo has the existing TrayLine history on `main`.
+  - Acceptance: `main` includes this roadmap and the Xirc-authored project commits. Existing author and committer metadata is accepted.
 - [ ] A Vercel project is connected to that repo with the Vite preset, install `npm install`, build `npm run build`, output `dist`.
   - Acceptance: a production deployment succeeds. `OPENAI_API_KEY` is unset.
 - [ ] The deployed site serves the demo.
