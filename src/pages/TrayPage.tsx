@@ -7,7 +7,7 @@ import { confidenceLabel, formatConfidence, formatOzPrecise, formatPct } from ".
 import { trayPhotoSrc } from "../lib/tray";
 import { useRouter } from "../router";
 import { useStore } from "../store";
-import { CATEGORY_LABEL } from "../types";
+import { CATEGORY_LABEL, type TrayLine } from "../types";
 
 export function TrayPage({ id }: { id: string }) {
   const { navigate } = useRouter();
@@ -29,6 +29,7 @@ export function TrayPage({ id }: { id: string }) {
 
   const weights = sumWeights(tray.lines);
   const photo = trayPhotoSrc(tray);
+  const pizzaLines = photo ? tray.lines.filter((line) => line.category === "pizza") : [];
   const photoTitle = tray.imageId ? demoPhotoById(tray.imageId)?.title : null;
   const edibleShare = weights.grossOz > 0 ? weights.edibleOz / weights.grossOz : 0;
   const adjusted = tray.lines.some((line) => line.adjusted);
@@ -41,14 +42,27 @@ export function TrayPage({ id }: { id: string }) {
         lede={`${formatLongDate(tray.serviceDate)}. Confidence ${confidenceLabel(tray.overallConfidence).toLowerCase()}, ${formatConfidence(tray.overallConfidence)}.`}
       />
 
-      <div className="photo-frame">
-        {photo ? (
-          <img src={photo} alt={photoTitle ? `${photoTitle}. ${tray.notes}` : "Photographed tray"} />
-        ) : (
-          <div className="placeholder">
-            <p>No photograph stored for this counted tray.</p>
-            <p>The weight still comes from the saved fill fractions.</p>
-          </div>
+      <div className="tray-photo">
+        <div className={pizzaLines.length ? "photo-frame with-pizza-formula" : "photo-frame"}>
+          {photo ? (
+            <img src={photo} alt={photoTitle ? `${photoTitle}. ${tray.notes}` : "Photographed tray"} />
+          ) : (
+            <div className="placeholder">
+              <p>No photograph stored for this counted tray.</p>
+              <p>The weight still comes from the saved fill fractions.</p>
+            </div>
+          )}
+        </div>
+        {pizzaLines.length > 0 && (
+          <section className="section pizza-formula" aria-labelledby="pizza-formula-title">
+            <h2 id="pizza-formula-title">Pizza formula</h2>
+            {pizzaLines.map((line) => (
+              <div key={line.menuItemId}>
+                {pizzaLines.length > 1 && <h3>{line.itemName}</h3>}
+                <LineFormula line={line} />
+              </div>
+            ))}
+          </section>
         )}
       </div>
 
@@ -86,56 +100,48 @@ export function TrayPage({ id }: { id: string }) {
           <p className="quiet">Nothing on this tray matched the menu.</p>
         ) : (
           <div className="line-list">
-            {tray.lines.map((line) => {
-              const weight = estimateLineWeight(line);
-              return (
-                <article key={line.menuItemId} className="line-card">
-                  <header>
-                    <h3>{line.itemName}</h3>
-                    <span className="pill">{CATEGORY_LABEL[line.category]}</span>
-                  </header>
-                  <p className="formula">
-                    {formatPct(line.fillFraction)} fill × {line.portionWeightOz.toFixed(1)} oz portion ={" "}
-                    {formatOzPrecise(weight.grossOz)} on the tray. × {formatPct(line.edibleFraction)} edible ={" "}
-                    <strong>{formatOzPrecise(weight.edibleOz)} edible</strong>
-                    {weight.inedibleOz >= 0.05 ? `, ${formatOzPrecise(weight.inedibleOz)} inedible` : ""}.
-                  </p>
-                  {line.note ? <p className="quiet">{line.note}</p> : null}
-                  <label>
-                    Fill fraction
-                    <input
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      value={line.fillFraction}
-                      aria-valuetext={formatPct(line.fillFraction)}
-                      onChange={(event) =>
-                        updateTrayLine(tray.id, line.menuItemId, { fillFraction: Number(event.target.value) })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Edible share of what is left
-                    <input
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      value={line.edibleFraction}
-                      aria-valuetext={formatPct(line.edibleFraction)}
-                      onChange={(event) =>
-                        updateTrayLine(tray.id, line.menuItemId, { edibleFraction: Number(event.target.value) })
-                      }
-                    />
-                  </label>
-                  <p className="quiet">
-                    {confidenceLabel(line.confidence)} confidence · {formatConfidence(line.confidence)}
-                    {line.adjusted ? " · adjusted by hand" : ""}
-                  </p>
-                </article>
-              );
-            })}
+            {tray.lines.map((line) => (
+              <article key={line.menuItemId} className="line-card">
+                <header>
+                  <h3>{line.itemName}</h3>
+                  <span className="pill">{CATEGORY_LABEL[line.category]}</span>
+                </header>
+                <LineFormula line={line} className={photo && line.category === "pizza" ? "pizza-formula-inline" : ""} />
+                {line.note ? <p className="quiet">{line.note}</p> : null}
+                <label>
+                  Fill fraction
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={line.fillFraction}
+                    aria-valuetext={formatPct(line.fillFraction)}
+                    onChange={(event) =>
+                      updateTrayLine(tray.id, line.menuItemId, { fillFraction: Number(event.target.value) })
+                    }
+                  />
+                </label>
+                <label>
+                  Edible share of what is left
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={line.edibleFraction}
+                    aria-valuetext={formatPct(line.edibleFraction)}
+                    onChange={(event) =>
+                      updateTrayLine(tray.id, line.menuItemId, { edibleFraction: Number(event.target.value) })
+                    }
+                  />
+                </label>
+                <p className="quiet">
+                  {confidenceLabel(line.confidence)} confidence · {formatConfidence(line.confidence)}
+                  {line.adjusted ? " · adjusted by hand" : ""}
+                </p>
+              </article>
+            ))}
           </div>
         )}
       </section>
@@ -174,6 +180,18 @@ export function TrayPage({ id }: { id: string }) {
         </div>
       ) : null}
     </div>
+  );
+}
+
+function LineFormula({ line, className = "" }: { line: TrayLine; className?: string }) {
+  const weight = estimateLineWeight(line);
+  return (
+    <p className={className ? `formula ${className}` : "formula"}>
+      {formatPct(line.fillFraction)} fill × {line.portionWeightOz.toFixed(1)} oz portion ={" "}
+      {formatOzPrecise(weight.grossOz)} on the tray. × {formatPct(line.edibleFraction)} edible ={" "}
+      <strong>{formatOzPrecise(weight.edibleOz)} edible</strong>
+      {weight.inedibleOz >= 0.05 ? `, ${formatOzPrecise(weight.inedibleOz)} inedible` : ""}.
+    </p>
   );
 }
 

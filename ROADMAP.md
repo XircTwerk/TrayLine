@@ -48,7 +48,7 @@ What already exists: `CapturePage` has camera capture and upload, a loading note
   - Acceptance: an unreadable file, a file over the size limit, and a live analysis attempt with no key each show an error that points at the sample trays. The message can be cleared. Sample logging still works.
 - [ ] Copy pass on Capture, Today, Plan, Ledger, and Menu.
   - Acceptance: the five screens use the same kitchen words (tray, portion, pan, buffer, edible). No placeholder or developer notes remain in the UI.
-- [ ] Tray reading is usable on a phone without hunting for the formula.
+- [x] Tray reading is usable on a phone without hunting for the formula.
   - Acceptance: after **Log the Friday pizza sample**, the photo, edible and inedible totals, and the pizza formula are on screen before a long scroll, at 390px wide.
 
 ## M2 — Demo story
