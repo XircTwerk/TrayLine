@@ -209,7 +209,25 @@ input[type="range"] { padding: 0; accent-color: var(--green); }
 .sample-card em { color: var(--green); font-size: 0.75rem; }
 .sample-card small { color: var(--ink-soft); font-size: 0.82rem; }
 .preview img, .photo-frame img { width: 100%; border-radius: 14px; max-height: 460px; object-fit: cover; }
-.photo-frame { display: grid; }
+.tray-photo, .photo-frame { display: grid; }
+.pizza-formula { display: none; }
+
+@media (max-width: 719px) {
+  .tray-photo { gap: 8px; }
+  .photo-frame.with-pizza-formula img {
+    max-height: min(55vw, 24svh, 235px);
+    object-fit: contain;
+    background: var(--paper-deep);
+  }
+  .pizza-formula {
+    display: grid;
+    gap: 5px;
+    padding: 10px 14px;
+  }
+  .pizza-formula h2 { font-size: 1.2rem; }
+  .pizza-formula .formula { font-size: 0.95rem; line-height: 1.35; }
+  .pizza-formula-inline { display: none; }
+}
 .placeholder {
   min-height: 160px;
   display: grid;
