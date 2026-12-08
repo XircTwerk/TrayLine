@@ -27,7 +27,7 @@ The theme is the product: photograph leftover trays, estimate edible waste, reco
   - Acceptance: `main` includes this roadmap and the Xirc-authored project commits. Existing author and committer metadata is accepted.
 - [x] A Vercel project is connected to that repo with the Vite preset, install `npm install`, build `npm run build`, output `dist`.
   - Acceptance: a production deployment succeeds. `OPENAI_API_KEY` is unset.
-- [ ] The deployed site serves the demo.
+- [x] The deployed site serves the demo.
   - Acceptance: `/` shows the Sample data banner and **Log the Friday pizza sample**. `/api/status` returns `liveAnalysis: false` and does not include a key. A sample image under `/samples/` returns 200.
 
 ## M1 — Product polish
