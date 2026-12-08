@@ -44,7 +44,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. The sample cafeteria is already loaded. On Capture, use **Log the Friday pizza sample**, then open Plan.
+Open http://127.0.0.1:5173. On Capture, choose **Start walkthrough** to see the sample photo, the pizza weight formula, and the Friday recommendation. You can also open `/demo` directly. The walkthrough uses the original sample cafeteria and leaves the browser’s ledger alone.
 
 ## Tests
 
