@@ -1,4 +1,4 @@
-import { clamp01 } from "../estimation";
+import { clamp01 } from "../estimation.js";
 
 export interface ParsedVisionItem {
   menuItemId: string;
