@@ -50,6 +50,7 @@ What already exists: `CapturePage` has camera capture and upload, a loading note
   - Acceptance: the five screens use the same kitchen words (tray, portion, pan, buffer, edible). No placeholder or developer notes remain in the UI.
 - [x] Tray reading is usable on a phone without hunting for the formula.
   - Acceptance: after **Log the Friday pizza sample**, the photo, edible and inedible totals, and the pizza formula are on screen before a long scroll, at 390px wide.
+  - Verified at 390 x 667 and 390 x 844. The photo, totals, and pizza formula fit above the bottom nav without scrolling.
 
 ## M2 — Demo story
 
