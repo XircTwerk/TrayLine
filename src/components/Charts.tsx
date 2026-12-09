@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { DayRollup, WeekTrend } from "../lib/ledger";
 import { formatMonthDay, parseISODate, weekdayOf } from "../lib/dates";
 import { WEEKDAY_SHORT } from "../lib/dates";
@@ -11,6 +12,7 @@ function dayTick(iso: string): string {
 }
 
 export function WasteBars({ days }: { days: DayRollup[] }) {
+  const descriptionId = useId();
   if (days.length === 0) return null;
   const max = Math.max(...days.map((day) => day.edibleLb), 1);
   const slot = 48;
@@ -34,7 +36,8 @@ export function WasteBars({ days }: { days: DayRollup[] }) {
           width={width}
           height={height}
           role="img"
-          aria-label="Edible waste in pounds by service day, stacked by food category"
+          aria-label="Edible waste in pounds by service day and food category"
+          aria-describedby={descriptionId}
         >
           {[0, 0.5, 1].map((step) => {
             const y = padTop + inner - step * inner;
@@ -87,7 +90,10 @@ export function WasteBars({ days }: { days: DayRollup[] }) {
           </li>
         ))}
       </ul>
-      <p className="quiet">Pounds are edible tray waste, scaled from the photographed trays to meals served.</p>
+      <p id={descriptionId} className="quiet">
+        Pounds are estimated from logged trays and meals served. The table below gives daily totals.
+        Choose a date to see the breakdown by category.
+      </p>
     </div>
   );
 }
@@ -123,10 +129,12 @@ export function TrendLine({
   points,
   label,
   suffix,
+  descriptionId,
 }: {
   points: Array<{ label: string; value: number }>;
   label: string;
   suffix: string;
+  descriptionId: string;
 }) {
   if (points.length === 0) return null;
   const width = 640;
@@ -144,7 +152,7 @@ export function TrendLine({
 
   return (
     <div className="chart-scroll">
-      <svg viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label={label}>
+      <svg viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label={label} aria-describedby={descriptionId}>
         <line
           x1={pad.left}
           x2={width - pad.right}
@@ -170,11 +178,16 @@ export function TrendLine({
   );
 }
 
-export function DiversionBars({ weeks }: { weeks: WeekTrend[] }) {
+export function DiversionBars({ weeks, descriptionId }: { weeks: WeekTrend[]; descriptionId: string }) {
   if (weeks.length === 0) return null;
   const max = Math.max(...weeks.map((week) => week.divertedLb), 1);
   return (
-    <div className="div-bars" role="img" aria-label="Pounds diverted by week, including recovered food and estimated savings from cooking less">
+    <div
+      className="div-bars"
+      role="img"
+      aria-label="Pounds diverted by week, including recovered food and estimated savings from cooking less"
+      aria-describedby={descriptionId}
+    >
       {weeks.map((week) => (
         <div key={week.start} className="div-col">
           <div className="div-stack">

@@ -217,7 +217,7 @@ export function CapturePage() {
 
         {pending ? (
           <section className="preview">
-            <img src={pending.dataUrl} alt="Tray photo ready for a reading" />
+            <img src={pending.dataUrl} alt={pending.source === "camera" ? "Tray photo you just took" : "Tray photo you selected for upload"} />
             <div className="capture-actions">
               <button type="button" className="btn primary" onClick={() => void analyzePending()} disabled={phase === "loading"}>
                 Read tray photo

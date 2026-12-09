@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { DiversionBars, TrendLine } from "../components/Charts";
 import { EmptyState, PageHeader } from "../components/States";
 import { formatShortDate } from "../lib/dates";
@@ -15,6 +15,7 @@ const KIND_LABEL = {
 export function LedgerPage() {
   const { navigate } = useRouter();
   const { state } = useStore();
+  const chartDescriptionId = useId();
   const weeks = useMemo(() => {
     const days = rollupDays(state);
     const cookDown = allCookDown(state);
@@ -93,7 +94,12 @@ export function LedgerPage() {
                     <td className={deltaClass(delta)}>
                       {delta === null ? "—" : signedDelta(delta, "oz", 2)}
                     </td>
-                    <td>{formatLb(week.divertedLb)}</td>
+                    <td>
+                      {formatLb(week.divertedLb)}
+                      <span className="sr-only">
+                        {", including "}{formatLb(week.recoveredLb)} recovered and {formatLb(week.cookDownLb)} estimated from cooking less.
+                      </span>
+                    </td>
                   </tr>
                 );
               })}
@@ -105,18 +111,23 @@ export function LedgerPage() {
         </p>
       </section>
 
+      <p id={chartDescriptionId} hidden>
+        The Week over week table gives the values for edible waste per meal and the breakdown of pounds diverted.
+      </p>
+
       <section className="section">
         <h2>Edible ounces per meal</h2>
         <TrendLine
           label="Edible ounces per meal by week"
           suffix=" oz"
+          descriptionId={chartDescriptionId}
           points={weeks.weeks.map((week) => ({ label: formatShortDate(week.start), value: week.ozPerMeal }))}
         />
       </section>
 
       <section className="section">
         <h2>Pounds diverted</h2>
-        <DiversionBars weeks={weeks.weeks} />
+        <DiversionBars weeks={weeks.weeks} descriptionId={chartDescriptionId} />
         <ul className="legend">
           <li>
             <span className="swatch recovered" /> Recovered
