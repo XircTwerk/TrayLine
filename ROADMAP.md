@@ -79,7 +79,7 @@ What already exists: focus-visible rings and `prefers-reduced-motion` in `src/st
   - Acceptance: `src/styles.css` contains `:focus-visible` and `prefers-reduced-motion`.
 - [x] Keyboard pass.
   - Acceptance: from the skip link, a keyboard user can reach capture, log a sample tray, change a fill slider, and open Plan, Today, Ledger, and Menu without a pointer.
-- [ ] Contrast pass on the banner, waste numbers, and buttons.
+- [x] Contrast pass on the banner, waste numbers, and buttons.
   - Acceptance: text that carries meaning meets WCAG AA against its background, including the amber sample banner and the green nav state.
 - [ ] Alt text pass.
   - Acceptance: every informative image has a text alternative. Decorative images stay `alt=""` only when the adjacent text names the same tray.
