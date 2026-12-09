@@ -36,15 +36,24 @@ export function EmptyState({
   );
 }
 
-export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
+export function ErrorNote({
+  message,
+  onRetry,
+  children,
+}: {
+  message: string;
+  onRetry?: () => void;
+  children?: ReactNode;
+}) {
   return (
-    <div className="error-box" role="alert">
-      <p>{message}</p>
+    <div className="error-box">
+      <p role="alert">{message}</p>
       {onRetry ? (
         <button type="button" className="btn ghost" onClick={onRetry}>
           Try again
         </button>
       ) : null}
+      {children}
     </div>
   );
 }

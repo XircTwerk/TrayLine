@@ -19,10 +19,12 @@ export function CapturePage() {
   const { status } = useLiveStatus();
   const cameraRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
+  const photoControlsRef = useRef<HTMLButtonElement>(null);
+  const sampleHeadingRef = useRef<HTMLHeadingElement>(null);
   const [serviceDate, setServiceDate] = useState(() => initialDate(state.days.map((day) => day.date)));
   const [pending, setPending] = useState<null | { dataUrl: string; base64: string; source: "camera" | "upload" }>(null);
   const [phase, setPhase] = useState<"idle" | "loading">("idle");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<{ kind: "photo" | "sample"; message: string } | null>(null);
 
   const service = state.days.find((day) => day.date === serviceDate);
   const dayTrays = state.trays.filter((tray) => tray.serviceDate === serviceDate);
@@ -41,7 +43,7 @@ export function CapturePage() {
   );
 
   async function logSample(photo: DemoPhoto, date = serviceDate) {
-    setError("");
+    setError(null);
     setPhase("loading");
     try {
       const provider = createDemoProvider(DEMO_PHOTOS);
@@ -66,26 +68,35 @@ export function CapturePage() {
       navigate(`/tray/${encodeURIComponent(tray.id)}`);
     } catch (reason) {
       setPhase("idle");
-      setError(reason instanceof Error ? reason.message : "The sample tray could not be logged.");
+      setError({
+        kind: "sample",
+        message: reason instanceof Error ? reason.message : "We couldn’t log that sample tray. Try again in a moment.",
+      });
     }
   }
 
   async function onFile(file: File | undefined, source: "camera" | "upload") {
     if (!file) return;
-    setError("");
+    setPhase("loading");
+    setPending(null);
+    setError(null);
     try {
       const compressed = await fileToJpeg(file);
       setPending({ ...compressed, source });
     } catch (reason) {
-      setPending(null);
-      setError(reason instanceof Error ? reason.message : "Could not read that photo.");
+      setError({
+        kind: "photo",
+        message: reason instanceof Error ? reason.message : "We couldn’t open that photo. Try a JPEG.",
+      });
+    } finally {
+      setPhase("idle");
     }
   }
 
   async function analyzePending() {
     if (!pending) return;
     setPhase("loading");
-    setError("");
+    setError(null);
     try {
       let live = status?.liveAnalysis ?? false;
       if (!status) {
@@ -95,7 +106,8 @@ export function CapturePage() {
         live = Boolean(fresh?.liveAnalysis);
       }
       if (!live) {
-        throw new Error("Live analysis needs OPENAI_API_KEY on the server. Sample trays work without a key.");
+        setError({ kind: "photo", message: "Live photo reads are off right now." });
+        return;
       }
       const result = await analyzeLivePhoto({
         imageBase64: pending.base64,
@@ -114,11 +126,11 @@ export function CapturePage() {
       });
       logTray(tray);
       setPending(null);
-      setPhase("idle");
       navigate(`/tray/${encodeURIComponent(tray.id)}`);
-    } catch (reason) {
+    } catch {
+      setError({ kind: "photo", message: "We couldn’t read that photo. You can try again." });
+    } finally {
       setPhase("idle");
-      setError(reason instanceof Error ? reason.message : "The photo could not be analyzed.");
     }
   }
 
@@ -127,92 +139,132 @@ export function CapturePage() {
       <PageHeader
         eyebrow="Scrap station"
         title="Log a tray"
-        lede="Photograph what comes back. TrayLine splits it by category, keeps the edible share, and estimates the weight from the menu portion."
+        lede="Take a photo of what came back. TrayLine uses your menu portions to estimate what’s left and how much is edible."
       />
 
       <section className="section demo-entry">
         <div>
           <h2>Judge walkthrough</h2>
-          <p className="quiet">Follow a pizza tray from photo to Friday’s cook plan in about a minute.</p>
+          <p className="quiet">Follow a sample pizza tray from the photo to Friday’s cook plan.</p>
         </div>
         <button type="button" className="btn primary" onClick={() => navigate("/demo")}>
           Start walkthrough
         </button>
       </section>
 
-      <div className="date-row">
-        <label>
-          Service date
-          <input type="date" value={serviceDate} onChange={(event) => setServiceDate(event.target.value)} />
-        </label>
-        {lastFriday && serviceDate !== lastFriday ? (
-          <button type="button" className="btn ghost" onClick={() => setServiceDate(lastFriday)}>
-            Use last Friday
+      <section className="section capture-form" aria-label="Tray photo">
+        <div className="date-row">
+          <label>
+            Service date
+            <input type="date" value={serviceDate} onChange={(event) => setServiceDate(event.target.value)} />
+          </label>
+          {lastFriday && serviceDate !== lastFriday ? (
+            <button type="button" className="btn ghost" onClick={() => setServiceDate(lastFriday)}>
+              Use last Friday
+            </button>
+          ) : null}
+        </div>
+        {!weekdayOf(serviceDate) ? (
+          <p className="note">The cook plan uses trays from Monday through Friday.</p>
+        ) : (
+          <p className="quiet">Logging trays for {formatWeekdayDate(serviceDate)}.</p>
+        )}
+
+        <div className="capture-actions">
+          <button
+            ref={photoControlsRef}
+            type="button"
+            className="btn primary"
+            onClick={() => cameraRef.current?.click()}
+            disabled={phase === "loading"}
+          >
+            Take a photo
           </button>
+          <button type="button" className="btn ghost" onClick={() => uploadRef.current?.click()} disabled={phase === "loading"}>
+            Upload a photo
+          </button>
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+            onChange={(event) => {
+              void onFile(event.target.files?.[0], "camera");
+              event.target.value = "";
+            }}
+          />
+          <input
+            ref={uploadRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(event) => {
+              void onFile(event.target.files?.[0], "upload");
+              event.target.value = "";
+            }}
+          />
+        </div>
+        {error?.kind !== "photo" ? (
+          <p className="quiet">
+            {status === null
+              ? "Checking whether live photo reads are available…"
+              : status.liveAnalysis
+                ? "Live photo reads are available."
+                : "Live photo reads are off right now. You can still log a sample tray."}
+          </p>
         ) : null}
-      </div>
-      {!weekdayOf(serviceDate) ? (
-        <p className="note">This date is not a weekday service. The cook plan reads Monday through Friday.</p>
-      ) : (
-        <p className="quiet">Logging onto {formatWeekdayDate(serviceDate)}.</p>
-      )}
 
-      <div className="capture-actions">
-        <button type="button" className="btn primary" onClick={() => cameraRef.current?.click()} disabled={phase === "loading"}>
-          Take a photo
-        </button>
-        <button type="button" className="btn ghost" onClick={() => uploadRef.current?.click()} disabled={phase === "loading"}>
-          Upload a photo
-        </button>
-        <input
-          ref={cameraRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          hidden
-          onChange={(event) => {
-            void onFile(event.target.files?.[0], "camera");
-            event.target.value = "";
-          }}
-        />
-        <input
-          ref={uploadRef}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={(event) => {
-            void onFile(event.target.files?.[0], "upload");
-            event.target.value = "";
-          }}
-        />
-      </div>
-      <p className="quiet">
-        {status === null
-          ? "Checking whether live analysis is configured. Sample trays do not need it."
-          : status.liveAnalysis
-            ? `Live photos use ${status.model}. The key stays on the server.`
-            : "Live photos need an API key on the server. The sample trays below do not."}
-      </p>
-
-      {pending ? (
-        <section className="preview">
-          <img src={pending.dataUrl} alt="Tray waiting to be analyzed" />
-          <div className="capture-actions">
-            <button type="button" className="btn primary" onClick={() => void analyzePending()} disabled={phase === "loading"}>
-              Analyze tray
-            </button>
-            <button type="button" className="btn ghost" onClick={() => setPending(null)} disabled={phase === "loading"}>
-              Retake
-            </button>
-          </div>
-        </section>
-      ) : null}
-      {phase === "loading" ? <LoadingNote label="Reading the tray…" /> : null}
-      {error ? <ErrorNote message={error} /> : null}
+        {pending ? (
+          <section className="preview">
+            <img src={pending.dataUrl} alt="Tray waiting to be analyzed" />
+            <div className="capture-actions">
+              <button type="button" className="btn primary" onClick={() => void analyzePending()} disabled={phase === "loading"}>
+                Analyze tray
+              </button>
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => {
+                  setPending(null);
+                  setError(null);
+                }}
+                disabled={phase === "loading"}
+              >
+                Remove photo
+              </button>
+            </div>
+          </section>
+        ) : null}
+        {phase === "loading" ? <LoadingNote label="Reading the tray…" /> : null}
+        {error ? (
+          <ErrorNote
+            message={error.kind === "photo" ? `${error.message} You can still log a sample tray below.` : error.message}
+          >
+            <div className="capture-actions">
+              {error.kind === "photo" ? (
+                <button type="button" className="btn" onClick={() => sampleHeadingRef.current?.focus()}>
+                  See sample trays
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => {
+                  setError(null);
+                  photoControlsRef.current?.focus();
+                }}
+              >
+                Clear error
+              </button>
+            </div>
+          </ErrorNote>
+        ) : null}
+      </section>
 
       <section className="section">
         <div className="section-head">
-          <h2>Sample trays</h2>
+          <h2 ref={sampleHeadingRef} tabIndex={-1}>Sample trays</h2>
           <button
             type="button"
             className="btn primary"
@@ -228,8 +280,8 @@ export function CapturePage() {
           </button>
         </div>
         <p className="quiet">
-          Logging the Friday pizza sample adds a tray to the ledger and can change Friday’s cook plan.
-          The walkthrough above leaves it intact. {SAMPLE_CREDIT}
+          Logging the Friday pizza sample adds it to your ledger and can change Friday’s plan.
+          Start the walkthrough to see the original plan.
         </p>
         <div className="sample-grid">
           {DEMO_PHOTOS.map((photo) => (
@@ -250,6 +302,7 @@ export function CapturePage() {
             </button>
           ))}
         </div>
+        <p className="footer-credit">{SAMPLE_CREDIT}</p>
       </section>
 
       <section className="section">

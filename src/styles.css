@@ -168,6 +168,9 @@ input, select {
 input[type="range"] { padding: 0; accent-color: var(--green); }
 .inline-field { max-width: 180px; }
 .date-row label { min-width: min(100%, 220px); }
+.capture-form .date-row label { flex: 1 1 10rem; min-width: 0; max-width: 220px; }
+.capture-form input[type="date"] { width: 100%; min-width: 0; }
+.capture-form .preview { padding: 0; border: 0; box-shadow: none; }
 
 .kpis {
   display: grid;
@@ -363,7 +366,15 @@ legend { padding: 0 6px; color: var(--ink-soft); font-size: 0.85rem; }
 }
 
 .loading, .error-box, .empty { align-content: start; }
-.error-box { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: var(--terra-soft); color: var(--terra); }
+.error-box {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-left: 3px solid var(--terra);
+  border-radius: 12px;
+  background: var(--terra-soft);
+}
+.error-box p { max-width: 55ch; color: var(--ink); }
 .loading { display: flex; align-items: center; gap: 10px; }
 .scanner {
   width: 42px;
