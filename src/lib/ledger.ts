@@ -121,7 +121,7 @@ export interface CookDownLine {
 }
 
 export const COOK_DOWN_METHOD =
-  "Estimated, not weighed. Batches cooked below the habitual plan, times servings per batch, times that day's leftover rate and edible share, times the portion weight. This assumes the uncooked batches would have come back at the same rate as the batches that were served.";
+  "TrayLine estimates the edible waste avoided from the batches you skipped and the portions in each batch. It uses the same leftover rate, edible share, and portion weight as the food served that day.";
 
 export function cookDownForDay(input: {
   date: string;

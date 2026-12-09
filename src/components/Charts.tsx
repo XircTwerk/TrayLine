@@ -174,14 +174,14 @@ export function DiversionBars({ weeks }: { weeks: WeekTrend[] }) {
   if (weeks.length === 0) return null;
   const max = Math.max(...weeks.map((week) => week.divertedLb), 1);
   return (
-    <div className="div-bars" role="img" aria-label="Diverted pounds by week, split into recovered food and estimated cook-down">
+    <div className="div-bars" role="img" aria-label="Pounds diverted by week, including recovered food and estimated savings from cooking less">
       {weeks.map((week) => (
         <div key={week.start} className="div-col">
           <div className="div-stack">
             <span
               className="div-cook"
               style={{ height: `${(week.cookDownLb / max) * 100}%` }}
-              title={`Cook-down ${formatLb(week.cookDownLb)}`}
+              title={`Estimated from cooking less ${formatLb(week.cookDownLb)}`}
             />
             <span
               className="div-recovered"

@@ -18,14 +18,14 @@ export function MenuPage() {
       <PageHeader
         eyebrow="Setup"
         title="Menu and portions"
-        lede="Portion weight is the only scale TrayLine uses. Change it here and new trays, plus the forward cook plan, pick it up. Trays already counted keep the weight they were logged with."
+        lede="Set your portion weights and usual weekday batches. New trays use these weights. Trays you’ve already logged keep their saved weights."
       />
 
       <section className="section">
-        <h2>Buffer and headcount</h2>
+        <h2>Buffer and meals served</h2>
         <div className="menu-grid">
           <label>
-            Leftover buffer, percent
+            Leftover buffer (%)
             <input
               type="number"
               min={0}
@@ -48,13 +48,13 @@ export function MenuPage() {
           </label>
         </div>
         <p className="quiet">
-          The buffer is the leftover rate the kitchen accepts. Sample days keep their own meal counts. A new date uses the default.
+          The buffer is how much food you’re comfortable having left over. New service dates start with the default meal count.
         </p>
       </section>
 
       <section className="section">
         <div className="section-head">
-          <h2>Items</h2>
+          <h2>Menu items</h2>
           <button type="button" className="btn ghost" onClick={addMenuItem}>
             Add item
           </button>
@@ -86,7 +86,7 @@ export function MenuPage() {
                   </select>
                 </label>
                 <label>
-                  Portion ounces
+                  Portion weight (oz)
                   <input
                     type="number"
                     min={0}
@@ -96,14 +96,14 @@ export function MenuPage() {
                   />
                 </label>
                 <label>
-                  Batch unit
+                  Batch unit (for example, pan)
                   <input
                     value={item.batchUnit}
                     onChange={(event) => updateMenuItem({ ...item, batchUnit: event.target.value })}
                   />
                 </label>
                 <label>
-                  Servings per batch
+                  Portions per batch
                   <input
                     type="number"
                     min={1}
@@ -114,7 +114,7 @@ export function MenuPage() {
                 </label>
               </div>
               <fieldset>
-                <legend>Habitual batches</legend>
+                <legend>Usual batches by weekday</legend>
                 <div className="batch-grid">
                   {WEEKDAYS.map((day) => (
                     <label key={day}>
@@ -133,7 +133,7 @@ export function MenuPage() {
               </fieldset>
               {pendingItem === item.id ? (
                 <div className="confirm">
-                  <p>Remove {item.name}? Past trays keep their saved readings.</p>
+                  <p>Remove {item.name}? Trays you’ve already logged keep their readings.</p>
                   <button
                     type="button"
                     className="btn danger"
@@ -159,29 +159,32 @@ export function MenuPage() {
       </section>
 
       <section className="section">
-        <h2>Live analysis</h2>
-        {error ? <p className="note">{error}</p> : null}
+        <h2>Live photo analysis</h2>
         <p className={status?.liveAnalysis ? "status-pill on" : "status-pill"}>
-          {status?.liveAnalysis
-            ? `On. Camera photos go to ${status.model}. The key stays on the server.`
-            : "Off. Add OPENAI_API_KEY on the server to analyze new photos. Sample trays do not need it."}
+          {error
+            ? "We couldn’t check live photo analysis. You can still log a sample tray."
+            : status === null
+              ? "Checking live photo analysis…"
+              : status.liveAnalysis
+                ? `Live photo analysis is on. TrayLine sends photos to ${status.model} for a reading.`
+                : "Live photo analysis is off. You can still log a sample tray."}
         </p>
       </section>
 
       <section className="method">
-        <h2>How a number is made</h2>
+        <h2>How TrayLine reads a tray</h2>
         <ol>
-          <li>The reading estimates a fill fraction: how much of one standard portion is still on the tray.</li>
-          <li>Gross ounces are that fraction times the portion weight on this screen.</li>
-          <li>Edible ounces are the gross weight times the edible share of what remains. A peel is leftover weight, not edible waste.</li>
-          <li>A service total scales the photographed trays to meals served. The cook plan compares the weekday leftover rate with the buffer and rounds to whole batches.</li>
+          <li>TrayLine estimates how much of one portion is left on the tray.</li>
+          <li>It multiplies that share by the portion weight you set here to estimate the weight left.</li>
+          <li>It uses the edible share to estimate edible waste. Peels and cores count as inedible waste.</li>
+          <li>The kitchen board uses logged trays to estimate waste across all meals served. The cook plan compares a weekday’s leftover rate with your buffer to suggest how many batches to cook.</li>
         </ol>
       </section>
 
       <section className="section">
         <h2>Sample cafeteria</h2>
         <p className="quiet">
-          Restoring replaces the ledger in this browser with the fictional four-week history. Clearing keeps the menu and drops the history.
+          Restore the sample cafeteria to replace this browser’s menu, settings, and history with four weeks of sample data. Clear history to keep your menu and settings.
         </p>
         <div className="capture-actions">
           <button type="button" className="btn primary" onClick={() => setPendingRestore(true)}>
@@ -193,7 +196,7 @@ export function MenuPage() {
         </div>
         {pendingRestore ? (
           <div className="confirm">
-            <p>Replace the current ledger with the sample cafeteria?</p>
+            <p>Replace this browser’s menu, settings, and history with the sample cafeteria?</p>
             <button
               type="button"
               className="btn primary"
@@ -211,7 +214,7 @@ export function MenuPage() {
         ) : null}
         {pendingClear ? (
           <div className="confirm">
-            <p>Clear trays, diversions, and service days from this browser?</p>
+            <p>Clear logged trays, service days, food recovery, and cook records from this browser?</p>
             <button
               type="button"
               className="btn danger"
@@ -230,7 +233,7 @@ export function MenuPage() {
       </section>
 
       <p className="footer-credit">
-        Sample tray photographs were generated for this demo. They are not a real cafeteria. Credits are in the README.
+        The sample tray photos were generated for the demo.
       </p>
     </div>
   );

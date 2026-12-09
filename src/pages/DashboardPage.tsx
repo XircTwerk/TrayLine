@@ -19,8 +19,8 @@ export function DashboardPage() {
   if (!day) {
     return (
       <div className="page">
-        <PageHeader eyebrow="Kitchen" title="Kitchen board" lede="The day totals show up after the first tray is counted." />
-        <EmptyState title="No service days yet" body="Log a tray, or restore the sample cafeteria from Menu setup.">
+        <PageHeader eyebrow="Kitchen" title="Kitchen board" />
+        <EmptyState title="No trays logged yet" body="Log a tray to see the day’s totals, or restore the sample cafeteria in Menu setup.">
           <button type="button" className="btn primary" onClick={() => navigate("/")}>
             Log a tray
           </button>
@@ -41,7 +41,7 @@ export function DashboardPage() {
       <PageHeader
         eyebrow="Kitchen"
         title="Kitchen board"
-        lede="Edible waste is the photographed trays, scaled to the meals served. Inedible peel and core are kept separate."
+        lede="See how much food came back. TrayLine estimates the day’s totals from the trays you logged and the number of meals served."
       />
 
       <div className="date-row">
@@ -70,22 +70,22 @@ export function DashboardPage() {
         </article>
         <article className="kpi">
           <strong>{formatLb(day.inedibleLb)}</strong>
-          <span>Inedible</span>
+          <span>Inedible waste</span>
         </article>
         <article className="kpi">
           <strong>{formatOzPrecise(day.edibleOzPerMeal)}</strong>
-          <span>Edible per meal</span>
+          <span>Edible waste per meal</span>
         </article>
         <article className="kpi">
           <strong>
             {day.traysSampled}
             <small> / {day.mealsServed}</small>
           </strong>
-          <span>Trays / meals</span>
+          <span>Trays logged / meals served</span>
         </article>
       </div>
       <p className="quiet">
-        {confidenceLabel(day.confidence)} confidence · {formatConfidence(day.confidence)}. Assumption: the photographed trays are a fair sample of the {day.mealsServed} meals.
+        {confidenceLabel(day.confidence)} confidence · {formatConfidence(day.confidence)}. The estimate assumes the logged trays are typical of the {day.mealsServed} meals served.
       </p>
       <label className="inline-field">
         Meals served
@@ -108,8 +108,8 @@ export function DashboardPage() {
               <tr>
                 <th>Category</th>
                 <th>Leftover rate</th>
-                <th>Edible</th>
-                <th>Lines</th>
+                <th>Edible waste</th>
+                <th>Readings</th>
               </tr>
             </thead>
             <tbody>
@@ -125,7 +125,7 @@ export function DashboardPage() {
           </table>
         </div>
         <p className="quiet">
-          Leftover rate is this service only: the average fill fraction where that category was present. The cook plan averages every matching weekday. Pounds differ from the rate because a full milk carton weighs more than a full vegetable portion.
+          The leftover rate is the average share of a portion left in that category today. The cook plan looks at all matching weekdays. Heavier portions contribute more to the total weight.
         </p>
       </section>
 
@@ -138,7 +138,7 @@ export function DashboardPage() {
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Edible</th>
+                <th>Edible waste</th>
                 <th>Per meal</th>
                 <th>Trays</th>
               </tr>
@@ -162,7 +162,7 @@ export function DashboardPage() {
       </section>
 
       <button type="button" className="btn primary" onClick={() => navigate("/plan")}>
-        See the next cook
+        See the cook plan
       </button>
     </div>
   );

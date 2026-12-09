@@ -27,14 +27,10 @@ export function LedgerPage() {
   if (weeks.weeks.length === 0) {
     return (
       <div className="page">
-        <PageHeader
-          eyebrow="Ledger"
-          title="Waste ledger"
-          lede="Pounds wasted and pounds diverted, week over week."
-        />
-        <EmptyState title="The ledger is empty" body="Count a service, or restore the sample cafeteria to see four weeks of trend.">
+        <PageHeader eyebrow="Ledger" title="Waste ledger" />
+        <EmptyState title="The ledger is empty" body="Log a tray in Capture, or restore the sample cafeteria for four weeks of waste and recovery data.">
           <button type="button" className="btn primary" onClick={() => navigate("/menu")}>
-            Restore from menu setup
+            Menu setup
           </button>
         </EmptyState>
       </div>
@@ -50,7 +46,7 @@ export function LedgerPage() {
       <PageHeader
         eyebrow="Ledger"
         title="Waste ledger"
-        lede="The comparable trend is edible ounces per meal. Pounds per student assume a student who ate every service day that week."
+        lede="Compare edible waste per meal across weeks, and see how much food was recovered or saved by cooking less."
       />
 
       {first && last && weeks.weeks.length > 1 ? (
@@ -58,9 +54,9 @@ export function LedgerPage() {
           <p className="eyebrow">
             {first.label} to {last.label}
           </p>
-          <h2>Latest week: {formatOzPrecise(last.ozPerMeal)} edible per meal.</h2>
+          <h2>{formatOzPrecise(last.ozPerMeal)} of edible waste per meal in the latest week</h2>
           <p>
-            The first week was {formatOzPrecise(first.ozPerMeal)} per meal, {signedDelta(displayedOzDelta(last.ozPerMeal, first.ozPerMeal) ?? 0, "oz", 2)}. A student who ate every day of the latest week accounts for about {formatLb(last.lbPerStudent)}. Diverted food that week is {formatLb(last.divertedLb)}: {formatLb(last.recoveredLb)} recovered and {formatLb(last.cookDownLb)} estimated cook-down. Milk dominates the weight, because an unopened carton is a full 8 oz portion.
+            The first week averaged {formatOzPrecise(first.ozPerMeal)} per meal. The change was {signedDelta(displayedOzDelta(last.ozPerMeal, first.ozPerMeal) ?? 0, "oz", 2)} per meal. The latest week had {formatLb(last.divertedLb)} of food diverted, including {formatLb(last.recoveredLb)} recovered and an estimated {formatLb(last.cookDownLb)} saved by cooking less.
           </p>
         </section>
       ) : null}
@@ -73,10 +69,10 @@ export function LedgerPage() {
               <tr>
                 <th>Week</th>
                 <th>Days</th>
-                <th>Edible</th>
+                <th>Edible waste</th>
                 <th>Per meal</th>
                 <th>Per student</th>
-                <th>Vs prior meal</th>
+                <th>Change per meal</th>
                 <th>Diverted</th>
               </tr>
             </thead>
@@ -105,7 +101,7 @@ export function LedgerPage() {
           </table>
         </div>
         <p className="quiet">
-          Per student is the average edible ounces per meal, times the service days that week, divided by 16. A short week is lower partly because a day is missing. Compare ounces per meal when weeks have different lengths.
+          The per-student estimate assumes a student ate on every service day that week. Compare ounces per meal when weeks have different numbers of service days.
         </p>
       </section>
 
@@ -126,7 +122,7 @@ export function LedgerPage() {
             <span className="swatch recovered" /> Recovered
           </li>
           <li>
-            <span className="swatch cookdown" /> Estimated cook-down
+            <span className="swatch cookdown" /> Estimated from cooking less
           </li>
         </ul>
       </section>
@@ -134,10 +130,10 @@ export function LedgerPage() {
       <section className="section">
         <h2>Recovered food</h2>
         <p className="quiet">
-          Logged at the share table or set aside for donation before the scrap photo. These pounds are not also counted as tray waste.
+          This food was set aside for the share table or for donation before trays were photographed.
         </p>
         {diversions.length === 0 ? (
-          <p className="quiet">No recovery has been logged.</p>
+          <p className="quiet">No recovered food logged yet.</p>
         ) : (
           <ul className="entry-list">
             {diversions.map((entry) => (
@@ -155,10 +151,10 @@ export function LedgerPage() {
       </section>
 
       <section className="section">
-        <h2>Estimated cook-down</h2>
+        <h2>Food saved by cooking less</h2>
         <p className="quiet">{COOK_DOWN_METHOD}</p>
         {weeks.cookDown.length === 0 ? (
-          <p className="quiet">No service in this ledger cooked under the habitual plan.</p>
+          <p className="quiet">No services with fewer batches than planned are logged here.</p>
         ) : (
           <ul className="entry-list">
             {weeks.cookDown.map((entry) => (
@@ -170,7 +166,7 @@ export function LedgerPage() {
                 <b>{formatLb(entry.edibleLb)}</b>
                 <p>
                   {entry.batchesNotCooked} {entry.batchUnit}
-                  {entry.batchesNotCooked === 1 ? "" : "s"} not cooked, at a {Math.round(entry.leftoverRate * 100)}% leftover rate.
+                  {entry.batchesNotCooked === 1 ? "" : "s"} fewer than planned. The leftover rate was {Math.round(entry.leftoverRate * 100)}%.
                 </p>
               </li>
             ))}
@@ -187,17 +183,17 @@ function MetricNote() {
   const [open, setOpen] = useState(true);
   return (
     <section className="method">
-      <h2>The measure</h2>
+      <h2>Comparing weeks</h2>
       <p>
-        Edible tray waste per student per week is the number a pilot should move. It is the average edible ounces on a photographed tray, times the service days that week, converted to pounds.
+        To see whether a cook plan helped, compare edible tray waste before and after the change.
       </p>
       {open ? (
         <p>
-          A 4-week baseline, then a 4-week pilot on the same menu cycle, shows whether the cook changes worked. Keep ounces per meal beside it so a short week is not mistaken for progress. Diverted pounds are the second number: food recovered, plus food never cooked because the plan was followed.
+          Try comparing four weeks before the change with four weeks on the same menu cycle afterward. Use ounces per meal to account for shorter weeks. Pounds diverted include recovered food and the estimated savings from cooking less.
         </p>
       ) : null}
       <button type="button" className="btn ghost" onClick={() => setOpen((value) => !value)}>
-        {open ? "Hide the pilot note" : "How a pilot would read this"}
+        {open ? "Hide comparison tips" : "Show comparison tips"}
       </button>
     </section>
   );
