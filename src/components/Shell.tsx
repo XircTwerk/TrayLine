@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "../router";
 import { useStore } from "../store";
 
@@ -58,6 +58,8 @@ function isActive(path: string, href: string): boolean {
 export function Shell({ children }: { children: ReactNode }) {
   const { path, navigate } = useRouter();
   const { state } = useStore();
+  const mainRef = useRef<HTMLElement>(null);
+  const previousPath = useRef(path);
   const sampleTrays = state.trays.some((tray) => tray.sample) || state.diversions.some((entry) => entry.sample);
 
   useEffect(() => {
@@ -70,6 +72,12 @@ export function Shell({ children }: { children: ReactNode }) {
     };
     const section = path.startsWith("/tray/") ? "Tray reading" : titles[path];
     document.title = section ? `${section} · TrayLine` : "TrayLine";
+
+    // Actions inside the old page can disappear during navigation.
+    if (previousPath.current !== path && document.activeElement === document.body) {
+      mainRef.current?.focus({ preventScroll: true });
+    }
+    previousPath.current = path;
   }, [path]);
 
   return (
@@ -142,7 +150,7 @@ export function Shell({ children }: { children: ReactNode }) {
           Menu
         </button>
       </nav>
-      <main id="content" className="main">
+      <main ref={mainRef} id="content" className="main" tabIndex={-1}>
         {children}
       </main>
     </div>
