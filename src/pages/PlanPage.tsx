@@ -30,12 +30,8 @@ export function PlanPage() {
   if (plan.length === 0) {
     return (
       <div className="page">
-        <PageHeader
-          eyebrow="Production"
-          title="Next cook"
-          lede="Recommendations appear when a menu item has a weekday batch count."
-        />
-        <EmptyState title="Nothing is on the plan" body="Add portions and weekday batches in Menu setup, or restore the sample cafeteria.">
+        <PageHeader eyebrow="Production" title="Next cook" />
+        <EmptyState title="No batches planned yet" body="Enter your usual batches by weekday in Menu setup, or restore the sample cafeteria to try a plan.">
           <button type="button" className="btn primary" onClick={() => navigate("/menu")}>
             Menu setup
           </button>
@@ -49,7 +45,7 @@ export function PlanPage() {
       <PageHeader
         eyebrow="Production"
         title="Next cook"
-        lede={`The next service is ${dates[0] ? formatWeekdayDate(dates[0]) : "the next weekday"}. Recommendations use the leftover rate for that weekday. The buffer is ${formatPct(state.settings.targetLeftoverRate)}.`}
+        lede={`The next service is ${dates[0] ? formatWeekdayDate(dates[0]) : "the next weekday"}. The plan uses what usually comes back on that weekday, with a leftover buffer of ${formatPct(state.settings.targetLeftoverRate)}.`}
       />
 
       {hero ? (
@@ -58,22 +54,22 @@ export function PlanPage() {
           <h2>{hero.headline}</h2>
           <p>{hero.reasoning}</p>
           <p className="hero-aside">
-            About {formatLb(hero.avoidedEdibleLb)} edible not prepared, if those batches would have come back at the same rate.
+            Cooking less could prevent about {formatLb(hero.avoidedEdibleLb)} of edible waste if the extra batches would come back at the same rate.
             {hero.lastCookedBatches !== null && hero.lastCookedDate && hero.lastCookedBatches !== hero.habitualBatches
-              ? ` Last ${hero.weekdayName} cooked ${hero.lastCookedBatches} ${pluralUnit(hero.batchUnit, hero.lastCookedBatches)}, under the habitual ${hero.habitualBatches}.`
+              ? ` Last ${hero.weekdayName}, the kitchen cooked ${hero.lastCookedBatches} ${pluralUnit(hero.batchUnit, hero.lastCookedBatches)}. The usual plan is ${hero.habitualBatches}.`
               : ""}
           </p>
         </section>
       ) : (
         <section className="hero quiet-hero">
-          <h2>No batch cuts this week.</h2>
-          <p>Every item with enough trays is inside the buffer, or the excess rounds to less than one batch.</p>
+          <h2>No batch cuts in this plan</h2>
+          <p>For items with enough trays, leftovers are within the buffer or too small to suggest cutting a whole batch.</p>
         </section>
       )}
 
       {biggest && hero && biggest.menuItemId !== hero.menuItemId ? (
         <p className="callout">
-          Largest cut by weight: {biggest.headline} About {formatLb(biggest.avoidedEdibleLb)} edible.
+          {biggest.headline} That’s the largest estimated reduction at about {formatLb(biggest.avoidedEdibleLb)} of edible waste.
         </p>
       ) : null}
 
@@ -94,9 +90,9 @@ export function PlanPage() {
       })}
 
       <section className="method">
-        <h2>How a recommendation is made</h2>
+        <h2>How TrayLine plans a cook</h2>
         <p>{COOK_PLAN_METHOD}</p>
-        <p>The plan does not add batches. It only cuts. A line that runs out has to be recorded before TrayLine will cook more.</p>
+        <p>TrayLine keeps or reduces your usual batch count.</p>
       </section>
     </div>
   );
@@ -119,13 +115,13 @@ function PlanCard({ item }: { item: CookRecommendation }) {
           <dd>{item.traysWithItem}</dd>
         </div>
         <div>
-          <dt>Habitual</dt>
+          <dt>Usual batches</dt>
           <dd>
             {item.habitualBatches} {pluralUnit(item.batchUnit, item.habitualBatches)}
           </dd>
         </div>
         <div>
-          <dt>Recommend</dt>
+          <dt>Suggested batches</dt>
           <dd>
             {item.recommendedBatches} {pluralUnit(item.batchUnit, item.recommendedBatches)}
           </dd>
@@ -139,7 +135,7 @@ function PlanCard({ item }: { item: CookRecommendation }) {
       </dl>
       <p className="reasoning">{item.reasoning}</p>
       {item.batchesFewer > 0 ? (
-        <p className="quiet">About {formatLb(item.avoidedEdibleLb)} edible avoided on this service.</p>
+        <p className="quiet">About {formatLb(item.avoidedEdibleLb)} less edible waste for this service.</p>
       ) : null}
     </article>
   );

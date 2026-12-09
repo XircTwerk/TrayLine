@@ -46,7 +46,7 @@ What already exists: `CapturePage` has camera capture and upload, a loading note
   - Acceptance: **Take a photo**, **Log the Friday pizza sample**, and the sample cards sit above the bottom nav. The date field does not overflow the screen. No horizontal scroll on the page.
 - [x] Failed photo reads name the next step.
   - Acceptance: an unreadable file, a file over the size limit, and a live analysis attempt with no key each show an error that points at the sample trays. The message can be cleared. Sample logging still works.
-- [ ] Copy pass on Capture, Today, Plan, Ledger, and Menu.
+- [x] Copy pass on Capture, Today, Plan, Ledger, and Menu.
   - Acceptance: the five screens use the same kitchen words (tray, portion, pan, buffer, edible). No placeholder or developer notes remain in the UI.
 - [x] Tray reading is usable on a phone without hunting for the formula.
   - Acceptance: after **Log the Friday pizza sample**, the photo, edible and inedible totals, and the pizza formula are on screen before a long scroll, at 390px wide.

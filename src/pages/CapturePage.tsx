@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { EmptyState, ErrorNote, LoadingNote, PageHeader } from "../components/States";
-import { WEEKDAY_NAME, formatWeekdayDate, toISODate, weekdayOf } from "../lib/dates";
+import { WEEKDAY_NAME, toISODate, weekdayOf } from "../lib/dates";
 import { DEMO_PHOTOS, SAMPLE_CREDIT, demoPhotoById, type DemoPhoto } from "../lib/demoPhotos";
 import { formatLb, formatOzPrecise } from "../lib/format";
 import { fileToJpeg } from "../lib/imageFile";
@@ -16,7 +16,7 @@ import type { TrayLine } from "../types";
 export function CapturePage() {
   const { navigate } = useRouter();
   const { state, logTray } = useStore();
-  const { status } = useLiveStatus();
+  const { status, error: statusError } = useLiveStatus();
   const cameraRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
   const photoControlsRef = useRef<HTMLButtonElement>(null);
@@ -106,7 +106,7 @@ export function CapturePage() {
         live = Boolean(fresh?.liveAnalysis);
       }
       if (!live) {
-        setError({ kind: "photo", message: "Live photo reads are off right now." });
+        setError({ kind: "photo", message: "Live photo analysis is off." });
         return;
       }
       const result = await analyzeLivePhoto({
@@ -145,7 +145,7 @@ export function CapturePage() {
       <section className="section demo-entry">
         <div>
           <h2>Judge walkthrough</h2>
-          <p className="quiet">Follow a sample pizza tray from the photo to Friday’s cook plan.</p>
+          <p className="quiet">See how a pizza tray photo helps the kitchen plan Friday’s cook.</p>
         </div>
         <button type="button" className="btn primary" onClick={() => navigate("/demo")}>
           Start walkthrough
@@ -166,9 +166,7 @@ export function CapturePage() {
         </div>
         {!weekdayOf(serviceDate) ? (
           <p className="note">The cook plan uses trays from Monday through Friday.</p>
-        ) : (
-          <p className="quiet">Logging trays for {formatWeekdayDate(serviceDate)}.</p>
-        )}
+        ) : null}
 
         <div className="capture-actions">
           <button
@@ -207,20 +205,22 @@ export function CapturePage() {
         </div>
         {error?.kind !== "photo" ? (
           <p className="quiet">
-            {status === null
-              ? "Checking whether live photo reads are available…"
-              : status.liveAnalysis
-                ? "Live photo reads are available."
-                : "Live photo reads are off right now. You can still log a sample tray."}
+            {statusError
+              ? "We couldn’t check live photo analysis. You can still log a sample tray."
+              : status === null
+                ? "Checking live photo analysis…"
+                : status.liveAnalysis
+                  ? "Live photo analysis is on."
+                  : "Live photo analysis is off. You can still log a sample tray."}
           </p>
         ) : null}
 
         {pending ? (
           <section className="preview">
-            <img src={pending.dataUrl} alt="Tray waiting to be analyzed" />
+            <img src={pending.dataUrl} alt="Tray photo ready for a reading" />
             <div className="capture-actions">
               <button type="button" className="btn primary" onClick={() => void analyzePending()} disabled={phase === "loading"}>
-                Analyze tray
+                Read tray photo
               </button>
               <button
                 type="button"
@@ -310,30 +310,30 @@ export function CapturePage() {
         {dayTrays.length === 0 || !rollup ? (
           <EmptyState
             title="No trays on this date"
-            body="Log a sample tray or take a photo. The kitchen board fills in once a tray is counted."
+            body="Take a photo or log a sample tray to see totals for this day."
           />
         ) : (
           <div className="day-summary">
             <p>
-              <strong>{dayTrays.length} trays counted.</strong> Estimated edible waste {formatLb(rollup.edibleLb)}, about{" "}
-              {formatOzPrecise(rollup.edibleOzPerMeal)} per meal.
+              <strong>{dayTrays.length} {dayTrays.length === 1 ? "tray" : "trays"} logged.</strong>{" "}
+              We estimate {formatLb(rollup.edibleLb)} of edible waste, about {formatOzPrecise(rollup.edibleOzPerMeal)} per meal.
             </p>
             <button type="button" className="btn ghost" onClick={() => navigate(`/today?date=${serviceDate}`)}>
-              Open this day
+              See the day’s totals
             </button>
             {photos.length > 0 ? (
               <ul className="tray-list">
                 {photos.map((tray) => (
                   <li key={tray.id}>
                     <button type="button" className="tray-link" onClick={() => navigate(`/tray/${encodeURIComponent(tray.id)}`)}>
-                      {tray.imageId ? (demoPhotoById(tray.imageId)?.title ?? "Photograph") : "Camera tray"} ·{" "}
+                      {tray.imageId ? (demoPhotoById(tray.imageId)?.title ?? "Tray photo") : "Tray photo"} ·{" "}
                       {formatOzPrecise(edibleOunces(tray.lines))} edible
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="quiet">The sample count has no photograph on each tray. Open the kitchen board for the day total.</p>
+              <p className="quiet">These trays were logged without photos. You can still see the day’s totals.</p>
             )}
           </div>
         )}

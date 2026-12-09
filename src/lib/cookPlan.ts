@@ -11,7 +11,7 @@ import type { FoodCategory, MenuItem, MenuSettings, ProductionRecord, TrayRecord
 export const MIN_TRAYS_FOR_PLAN = 8;
 
 export const COOK_PLAN_METHOD =
-  "Leftover rate is the average fill fraction on trays where that item was present. Fill fraction is the share of one standard portion still on the tray. Batches to cut equal the habitual batch count times the rate above the buffer, rounded to a whole batch. A tie at half a batch rounds toward cooking less. The plan keeps at least one batch. Avoided weight assumes the uncooked batches would have come back at the same leftover rate and edible share.";
+  "The leftover rate is the average share of one portion left on trays that had the item. Multiply your usual batch count by the leftover rate above the buffer, then round to a whole batch. At half a batch, round toward cooking less. Keep at least one batch. Estimated savings use the same leftover rate and edible share for the batches you skip.";
 
 export interface BatchCut {
   recommendedBatches: number;
@@ -120,9 +120,9 @@ export function planReasoning(rec: {
   ready: boolean;
 }): string {
   if (!rec.ready || rec.leftoverRate === null) {
-    return `Only ${rec.traysWithItem} trays included ${rec.name.toLowerCase()}. TrayLine waits for ${MIN_TRAYS_FOR_PLAN} before it changes production.`;
+    return `TrayLine uses at least ${MIN_TRAYS_FOR_PLAN} trays with ${rec.name.toLowerCase()} before suggesting a change. So far, there are ${rec.traysWithItem}.`;
   }
-  const observed = `${rec.weekdayName} trays with ${rec.name.toLowerCase()}: ${rec.traysWithItem}. Mean fill fraction ${formatPct(rec.leftoverRate)}. Buffer ${formatPct(rec.targetRate)}.`;
+  const observed = `On ${rec.weekdayName} trays with ${rec.name.toLowerCase()}, an average of ${formatPct(rec.leftoverRate)} of a portion came back. That’s based on ${rec.traysWithItem} trays, with a ${formatPct(rec.targetRate)} buffer.`;
   const math = `${rec.habitualBatches} ${pluralUnit(rec.batchUnit, rec.habitualBatches)} × ${formatPct(rec.excessRate)} above the buffer = ${rec.rawCut.toFixed(2)}.`;
   if (rec.batchesFewer === 0) {
     return `${observed} ${math} That rounds to no change. Keep ${rec.habitualBatches} ${pluralUnit(rec.batchUnit, rec.habitualBatches)}.`;
