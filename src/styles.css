@@ -216,6 +216,18 @@ input[type="range"] { padding: 0; accent-color: var(--green); }
 .pizza-formula { display: none; }
 
 @media (max-width: 719px) {
+  .tray-reading { gap: 12px; }
+  .tray-reading .page-head { gap: 4px; }
+  .tray-reading .summary-card { padding: 10px; }
+  .tray-reading .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tray-reading .kpi { padding: 8px; }
+  .tray-reading .kpi strong {
+    font-size: clamp(1rem, 5vw, 1.35rem);
+    overflow-wrap: anywhere;
+  }
   .tray-photo { gap: 8px; }
   .photo-frame.with-pizza-formula img {
     max-height: min(55vw, 24svh, 235px);

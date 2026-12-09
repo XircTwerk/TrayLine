@@ -35,7 +35,7 @@ export function TrayPage({ id }: { id: string }) {
   const adjusted = tray.lines.some((line) => line.adjusted);
 
   return (
-    <div className="page">
+    <div className="page tray-reading">
       <PageHeader
         eyebrow={providerLabel(tray.provider, tray.imageId)}
         title={photoTitle ?? "Tray reading"}
@@ -66,19 +66,19 @@ export function TrayPage({ id }: { id: string }) {
         )}
       </div>
 
-      <section className="summary-card">
+      <section className="summary-card" aria-label="Tray totals">
         <div className="kpis">
           <article className="kpi">
             <strong>{formatOzPrecise(weights.edibleOz)}</strong>
-            <span>Edible leftover</span>
+            <span>Edible</span>
           </article>
           <article className="kpi">
             <strong>{formatOzPrecise(weights.inedibleOz)}</strong>
-            <span>Inedible leftover</span>
+            <span>Inedible</span>
           </article>
           <article className="kpi">
             <strong>{formatOzPrecise(weights.grossOz)}</strong>
-            <span>On the tray</span>
+            <span>Total</span>
           </article>
         </div>
         {weights.grossOz > 0 ? (
