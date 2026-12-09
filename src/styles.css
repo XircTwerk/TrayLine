@@ -5,6 +5,7 @@
   --ink: #1c1915;
   --ink-soft: #5c564c;
   --line: #e0d6c6;
+  --control-line: #8a7967;
   --green: #1b5c3a;
   --green-ink: #13462c;
   --green-soft: #e7f3ec;
@@ -86,7 +87,7 @@ h3 { font-size: 1.1rem; line-height: 1.3; font-weight: 500; }
   min-height: 40px;
   padding: 0 12px;
   border-radius: 999px;
-  border-color: var(--line);
+  border-color: var(--control-line);
   background: var(--card);
 }
 .menu-link.active { background: var(--green); color: white; border-color: var(--green); }
@@ -141,13 +142,13 @@ h3 { font-size: 1.1rem; line-height: 1.3; font-weight: 500; }
   min-height: 44px;
   border-radius: 999px;
   padding: 0 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   background: var(--card);
   font-weight: 500;
 }
 .btn.primary { background: var(--green); color: white; border-color: var(--green); }
 .btn.ghost { background: transparent; }
-.btn.danger { background: transparent; color: var(--terra); border-color: #e4c2ba; }
+.btn.danger { background: transparent; color: var(--terra); border-color: var(--terra); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 button:focus-visible, a:focus-visible,
 input:focus-visible, select:focus-visible {
@@ -204,7 +205,7 @@ input[type="range"] { padding: 0; accent-color: var(--green); }
   padding: 8px;
   text-align: left;
   border-radius: 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   background: var(--card);
 }
 .sample-card img { width: 116px; height: 88px; object-fit: cover; border-radius: 10px; }
@@ -371,7 +372,7 @@ legend { padding: 0 6px; color: var(--ink-soft); font-size: 0.85rem; }
   width: 100%;
   text-align: left;
   background: var(--paper);
-  border: 0;
+  border: 1px solid var(--control-line);
   border-radius: 12px;
   min-height: 44px;
   padding: 10px 12px;
@@ -436,7 +437,12 @@ legend { padding: 0 6px; color: var(--ink-soft); font-size: 0.85rem; }
   font-weight: 500;
 }
 .nav-btn svg { width: 22px; height: 22px; }
-.nav-btn.active { background: var(--green-soft); color: var(--green-ink); }
+.nav-btn.active {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green-ink);
+  font-weight: 650;
+}
 .rail-brand, .rail-only { display: none; }
 .sr-only {
   position: absolute;
