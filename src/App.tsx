@@ -28,7 +28,13 @@ export function App() {
 function Routes() {
   const { path } = useRouter();
   if (path.startsWith("/tray/")) {
-    return <TrayPage id={decodeURIComponent(path.slice("/tray/".length))} />;
+    let id: string | null;
+    try {
+      id = decodeURIComponent(path.slice("/tray/".length));
+    } catch {
+      id = null;
+    }
+    return <TrayPage id={id} />;
   }
   if (path === "/demo") return <DemoPage />;
   if (path === "/today") return <DashboardPage />;

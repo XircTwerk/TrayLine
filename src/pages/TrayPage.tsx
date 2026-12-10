@@ -10,7 +10,7 @@ import { useRouter } from "../router";
 import { useStore } from "../store";
 import { CATEGORY_LABEL, type TrayLine } from "../types";
 
-export function TrayPage({ id }: { id: string }) {
+export function TrayPage({ id }: { id: string | null }) {
   const { navigate } = useRouter();
   const { state, updateTrayLine, deleteTray } = useStore();
   const [confirming, setConfirming] = useState(false);

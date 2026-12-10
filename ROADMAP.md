@@ -117,6 +117,9 @@ Not required for the deadline. Pick these up only after M3 is done and the freez
 - [x] Show saved batch counts in Plan even when no tray was logged.
   - Acceptance: The next matching weekday shows the latest recorded count and date, including zero, without changing the recommendation.
 
+- [x] Keep Capture reachable after opening an invalid tray link.
+  - Acceptance: If a malformed or missing tray ID reaches the app, it shows the missing-tray screen and its Back to capture action. Valid encoded IDs still work.
+
 ## Not doing
 
 - Accounts, student names, face photos, or a school directory.
