@@ -1,5 +1,6 @@
 import { updateProductionCount } from "./lib/production";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { updateShareTablePounds } from "./lib/diversion";
 import { clamp01, mean } from "./lib/estimation";
 import { makeId } from "./lib/tray";
 import { createSampleState } from "./lib/seed";
@@ -9,6 +10,7 @@ import { WEEKDAYS, type AppState, type FoodCategory, type MenuItem, type MenuSet
 interface StoreValue {
   state: AppState;
   logTray: (tray: TrayRecord) => void;
+  setShareTablePounds: (date: string, pounds: number) => void;
   updateTrayLine: (
     trayId: string,
     menuItemId: string,
@@ -73,6 +75,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 },
               ].sort((a, b) => a.date.localeCompare(b.date));
           return { ...current, days, trays: [tray, ...current.trays] };
+        });
+      },
+      setShareTablePounds(date, pounds) {
+        setState((current) => {
+          const diversions = updateShareTablePounds(current.diversions, date, pounds);
+          return diversions === current.diversions ? current : { ...current, diversions };
         });
       },
       updateTrayLine(trayId, menuItemId, patch) {

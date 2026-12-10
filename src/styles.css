@@ -175,6 +175,12 @@ input[type="range"] { padding: 0; accent-color: var(--green); }
 .capture-form .date-row label { flex: 1 1 10rem; min-width: 0; max-width: 220px; }
 .capture-form input[type="date"] { width: 100%; min-width: 0; }
 .capture-form .preview { padding: 0; border: 0; box-shadow: none; }
+.share-table-recovery { border-top: 1px solid var(--line); padding-top: 12px; }
+.share-table-recovery summary { cursor: pointer; font-weight: 500; }
+.share-table-recovery summary:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.share-table-recovery .capture-actions { align-items: end; margin: 10px 0; }
+.share-table-recovery input { width: 100%; max-width: 160px; }
+
 
 .kpis {
   display: grid;

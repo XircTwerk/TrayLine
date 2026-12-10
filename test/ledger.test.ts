@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { allCookDown, rollupDays, rollupWeeks, withWeekOverWeek } from "../src/lib/ledger";
 import { createSampleState, SAMPLE_DATES } from "../src/lib/seed";
 import { weekdayOf } from "../src/lib/dates";
+import { shareTablePoundsForDate, updateShareTablePounds } from "../src/lib/diversion";
 
 describe("sample ledger", () => {
   const state = createSampleState();
@@ -55,5 +56,64 @@ describe("sample ledger", () => {
     if (!short) return;
     expect(short.lbPerStudent).toBeCloseTo((short.ozPerMeal * short.serviceDays) / 16, 8);
     expect(short.serviceDays).toBe(4);
+  });
+});
+
+describe("share-table recovery", () => {
+  it("updates one entry per date without changing existing sample recovery", () => {
+    const original = createSampleState().diversions;
+    const date = "2026-12-04";
+    const logged = updateShareTablePounds(original, date, 2.5);
+    expect(logged).toHaveLength(original.length + 1);
+    expect(shareTablePoundsForDate(logged, date)).toBe(2.5);
+    expect(updateShareTablePounds(logged, date, 2.5)).toBe(logged);
+
+    const corrected = updateShareTablePounds(logged, date, 3);
+    expect(corrected).toHaveLength(logged.length);
+    expect(shareTablePoundsForDate(corrected, date)).toBe(3);
+    expect(updateShareTablePounds(corrected, date, 0)).toEqual(original);
+  });
+
+  it("ignores invalid weights and dates instead of changing recovery records", () => {
+    const entries = createSampleState().diversions;
+    expect(updateShareTablePounds(entries, "2026-12-04", -1)).toBe(entries);
+    expect(updateShareTablePounds(entries, "2026-12-04", Infinity)).toBe(entries);
+    expect(updateShareTablePounds(entries, "2026-12-04", NaN)).toBe(entries);
+    expect(updateShareTablePounds(entries, "2026-02-30", 2)).toBe(entries);
+    expect(updateShareTablePounds(entries, "", 2)).toBe(entries);
+  });
+
+  it("includes food set aside on a date with no recorded meals in the same week", () => {
+    const state = createSampleState();
+    const weeks = rollupWeeks({
+      days: rollupDays(state),
+      diversions: updateShareTablePounds(state.diversions, "2026-11-26", 2.5),
+      cookDown: allCookDown(state),
+    });
+    expect(weeks[2]).toMatchObject({
+      label: "Nov 23–27",
+      serviceDays: 4,
+      recoveredLb: 5.6,
+    });
+  });
+
+  it("shows a recovery-only week without inventing meals or a waste trend", () => {
+    const state = createSampleState();
+    const weeks = withWeekOverWeek(rollupWeeks({
+      days: rollupDays(state),
+      diversions: updateShareTablePounds(state.diversions, "2026-12-09", 2.5),
+      cookDown: allCookDown(state),
+    }));
+    expect(weeks[4]).toMatchObject({
+      label: "Dec 7–9",
+      serviceDays: 0,
+      shortWeek: false,
+      mealsServed: 0,
+      edibleLb: 0,
+      ozPerMealDelta: null,
+      lbPerStudentDelta: null,
+      recoveredLb: 2.5,
+      divertedLb: 2.5,
+    });
   });
 });
