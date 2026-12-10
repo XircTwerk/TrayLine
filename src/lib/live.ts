@@ -40,9 +40,11 @@ export async function analyzeLivePhoto(input: {
   imageBase64: string;
   mimeType: string;
   menu: MenuItem[];
+  signal?: AbortSignal;
 }): Promise<ParsedVision> {
   const response = await fetch("/api/analyze", {
     method: "POST",
+    signal: input.signal,
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       imageBase64: input.imageBase64,

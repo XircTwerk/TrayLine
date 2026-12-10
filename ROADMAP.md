@@ -129,6 +129,9 @@ Not required for the deadline. Pick these up only after M3 is done and the freez
 - [x] Make seeded and additional share-table weights clear in Capture.
   - Acceptance: Dates with sample recovery show its weight separately. Entering, replacing, or clearing an additional entry leaves the sample record in place.
 
+- [x] Cancel tray photo reads when the cook leaves Capture.
+  - Acceptance: A pending response cannot save a tray or navigate after leaving Capture. A completed read and sample logging still work.
+
 ## Not doing
 
 - Accounts, student names, face photos, or a school directory.

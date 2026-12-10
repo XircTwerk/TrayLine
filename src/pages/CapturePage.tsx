@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { EmptyState, ErrorNote, LoadingNote, PageHeader } from "../components/States";
 import { WEEKDAY_NAME, formatLongDate, isISODate, toISODate, weekdayOf } from "../lib/dates";
 import { DEMO_PHOTOS, SAMPLE_CREDIT, demoPhotoById, type DemoPhoto } from "../lib/demoPhotos";
@@ -22,10 +22,31 @@ export function CapturePage() {
   const uploadRef = useRef<HTMLInputElement>(null);
   const photoControlsRef = useRef<HTMLButtonElement>(null);
   const sampleHeadingRef = useRef<HTMLHeadingElement>(null);
+  const activeRead = useRef<AbortController | null>(null);
   const [serviceDate, setServiceDate] = useState(() => initialDate(state.days.map((day) => day.date)));
   const [pending, setPending] = useState<null | { dataUrl: string; base64: string; source: "camera" | "upload" }>(null);
   const [phase, setPhase] = useState<"idle" | "loading">("idle");
   const [error, setError] = useState<{ kind: "photo" | "sample"; message: string } | null>(null);
+
+  useLayoutEffect(() => () => {
+    activeRead.current?.abort();
+    activeRead.current = null;
+  }, []);
+
+  function startRead(): AbortController | null {
+    if (activeRead.current) return null;
+    const read = new AbortController();
+    activeRead.current = read;
+    setPhase("loading");
+    setError(null);
+    return read;
+  }
+
+  function finishRead(read: AbortController) {
+    if (activeRead.current !== read) return;
+    activeRead.current = null;
+    setPhase("idle");
+  }
 
   const service = state.days.find((day) => day.date === serviceDate);
   const dayTrays = state.trays.filter((tray) => tray.serviceDate === serviceDate);
@@ -44,8 +65,8 @@ export function CapturePage() {
   );
 
   async function logSample(photo: DemoPhoto, date = serviceDate) {
-    setError(null);
-    setPhase("loading");
+    const read = startRead();
+    if (!read) return;
     try {
       const provider = createDemoProvider(DEMO_PHOTOS);
       const result = await provider.analyze({
@@ -54,6 +75,7 @@ export function CapturePage() {
         imageId: photo.id,
         menu: state.menu.map((item) => ({ id: item.id, name: item.name, category: item.category })),
       });
+      if (read.signal.aborted) return;
       const tray = trayFromVision({
         result,
         menu: state.menu,
@@ -65,45 +87,50 @@ export function CapturePage() {
         sample: true,
       });
       logTray(tray);
-      setPhase("idle");
       navigate(`/tray/${encodeURIComponent(tray.id)}`);
     } catch (reason) {
-      setPhase("idle");
-      setError({
-        kind: "sample",
-        message: reason instanceof Error ? reason.message : "We couldn’t log that sample tray. Try again in a moment.",
-      });
+      if (!read.signal.aborted) {
+        setError({
+          kind: "sample",
+          message: reason instanceof Error ? reason.message : "We couldn’t log that sample tray. Try again in a moment.",
+        });
+      }
+    } finally {
+      finishRead(read);
     }
   }
 
   async function onFile(file: File | undefined, source: "camera" | "upload") {
     if (!file) return;
-    setPhase("loading");
+    const read = startRead();
+    if (!read) return;
     setPending(null);
-    setError(null);
     try {
       const compressed = await fileToJpeg(file);
-      setPending({ ...compressed, source });
+      if (!read.signal.aborted) setPending({ ...compressed, source });
     } catch (reason) {
-      setError({
-        kind: "photo",
-        message: reason instanceof Error ? reason.message : "We couldn’t open that photo. Try a JPEG.",
-      });
+      if (!read.signal.aborted) {
+        setError({
+          kind: "photo",
+          message: reason instanceof Error ? reason.message : "We couldn’t open that photo. Try a JPEG.",
+        });
+      }
     } finally {
-      setPhase("idle");
+      finishRead(read);
     }
   }
 
   async function analyzePending() {
     if (!pending) return;
-    setPhase("loading");
-    setError(null);
+    const read = startRead();
+    if (!read) return;
     try {
       let live = status?.liveAnalysis ?? false;
       if (!status) {
-        const fresh = await fetch("/api/status")
+        const fresh = await fetch("/api/status", { signal: read.signal })
           .then(async (response) => (response.ok ? ((await response.json()) as { liveAnalysis?: boolean }) : null))
           .catch(() => null);
+        if (read.signal.aborted) return;
         live = Boolean(fresh?.liveAnalysis);
       }
       if (!live) {
@@ -114,7 +141,9 @@ export function CapturePage() {
         imageBase64: pending.base64,
         mimeType: "image/jpeg",
         menu: state.menu,
+        signal: read.signal,
       });
+      if (read.signal.aborted) return;
       const tray = trayFromVision({
         result,
         menu: state.menu,
@@ -129,9 +158,11 @@ export function CapturePage() {
       setPending(null);
       navigate(`/tray/${encodeURIComponent(tray.id)}`);
     } catch {
-      setError({ kind: "photo", message: "We couldn’t read that photo. You can try again." });
+      if (!read.signal.aborted) {
+        setError({ kind: "photo", message: "We couldn’t read that photo. You can try again." });
+      }
     } finally {
-      setPhase("idle");
+      finishRead(read);
     }
   }
 
@@ -160,6 +191,7 @@ export function CapturePage() {
             <input
               type="date"
               value={serviceDate}
+              disabled={phase === "loading"}
               onChange={(event) => {
                 const date = event.target.value;
                 if (isISODate(date)) setServiceDate(date);
@@ -167,7 +199,12 @@ export function CapturePage() {
             />
           </label>
           {lastFriday && serviceDate !== lastFriday ? (
-            <button type="button" className="btn ghost" onClick={() => setServiceDate(lastFriday)}>
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => setServiceDate(lastFriday)}
+              disabled={phase === "loading"}
+            >
               Use last Friday
             </button>
           ) : null}
