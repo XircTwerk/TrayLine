@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { EmptyState, ErrorNote, LoadingNote, PageHeader } from "../components/States";
 import { WEEKDAY_NAME, formatLongDate, isISODate, toISODate, weekdayOf } from "../lib/dates";
 import { DEMO_PHOTOS, SAMPLE_CREDIT, demoPhotoById, type DemoPhoto } from "../lib/demoPhotos";
-import { shareTablePoundsForDate } from "../lib/diversion";
+import { sampleShareTablePoundsForDate, shareTablePoundsForDate } from "../lib/diversion";
 import { formatLb, formatOzPrecise } from "../lib/format";
 import { fileToJpeg } from "../lib/imageFile";
 import { rollupDay } from "../lib/ledger";
@@ -354,6 +354,8 @@ export function CapturePage() {
 function ShareTableRecovery({ date }: { date: string }) {
   const { state, setShareTablePounds } = useStore();
   const saved = shareTablePoundsForDate(state.diversions, date);
+  const samplePounds = sampleShareTablePoundsForDate(state.diversions, date);
+  const dateLabel = formatLongDate(date);
   const [draft, setDraft] = useState(saved === null ? "" : String(saved));
   const pounds = draft.trim() === "" ? NaN : Number(draft);
   const canSave = Number.isFinite(pounds) && pounds >= 0 && pounds !== (saved ?? 0);
@@ -361,6 +363,9 @@ function ShareTableRecovery({ date }: { date: string }) {
   return (
     <details className="share-table-recovery">
       <summary>Log share-table food</summary>
+      {samplePounds !== null ? (
+        <p className="quiet">Sample history already includes {formatLb(samplePounds)} of share-table food for this date.</p>
+      ) : null}
       <form
         className="capture-actions"
         onSubmit={(event) => {
@@ -371,7 +376,7 @@ function ShareTableRecovery({ date }: { date: string }) {
         }}
       >
         <label>
-          Share-table weight (lb)
+          {samplePounds === null ? "Share-table weight (lb)" : "Additional share-table weight (lb)"}
           <input
             type="number"
             inputMode="decimal"
@@ -387,8 +392,8 @@ function ShareTableRecovery({ date }: { date: string }) {
       </form>
       <p className="quiet" role="status">
         {saved === null
-          ? `Enter the total food set aside for the share table on ${formatLongDate(date)}.`
-          : `${formatLb(saved)} logged for ${formatLongDate(date)}. Save a new total to replace it, or enter 0 to clear it.`}
+          ? `Enter the ${samplePounds === null ? "total" : "additional"} share-table weight for ${dateLabel}.`
+          : `${formatLb(saved)} of ${samplePounds === null ? "" : "additional "}share-table food logged for ${dateLabel}. Save a new weight to replace it, or enter 0 to clear your entry.`}
       </p>
     </details>
   );

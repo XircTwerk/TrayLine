@@ -27,7 +27,7 @@ Each line shows the formula, a confidence value, and a note. Sliders on a tray c
 
 - In a tray reading, choose **Compare with a scale** and enter the net weight of the leftovers in ounces. Use the difference to review the portion weights in Menu setup.
 - From Plan, choose **Record batches cooked** to enter actual counts by item and service date. Plan shows the last recorded count for the matching weekday. Ledger uses actual counts alongside tray readings to estimate waste avoided by cooking less.
-- In Capture, open **Log share-table food** to enter the day’s total pounds set aside. Ledger keeps these pounds separate from tray waste.
+- In Capture, open **Log share-table food** to enter the day’s total pounds set aside. On dates with sample recovery, Capture shows those sample pounds and asks only for additional weight. Ledger keeps these pounds separate from tray waste.
 - Print the Plan page from your browser for a paper copy of the cook plan.
 
 ## Demo mode

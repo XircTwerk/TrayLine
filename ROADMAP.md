@@ -126,6 +126,9 @@ Not required for the deadline. Pick these up only after M3 is done and the freez
 - [x] Show when browser storage could not keep the latest tray data.
   - Acceptance: A full or blocked save shows a persistent warning and retry. A quota fallback says the readings were saved without uploaded photos.
 
+- [x] Make seeded and additional share-table weights clear in Capture.
+  - Acceptance: Dates with sample recovery show its weight separately. Entering, replacing, or clearing an additional entry leaves the sample record in place.
+
 ## Not doing
 
 - Accounts, student names, face photos, or a school directory.
