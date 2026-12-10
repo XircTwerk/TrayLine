@@ -83,7 +83,7 @@ What already exists: focus-visible rings and `prefers-reduced-motion` in `src/st
   - Acceptance: text that carries meaning meets WCAG AA against its background, including the amber sample banner and the green nav state.
 - [x] Alt text pass.
   - Acceptance: every informative image has a text alternative. Decorative images stay `alt=""` only when the adjacent text names the same tray.
-- [ ] Console is clean in demo mode.
+- [x] Console is clean in demo mode.
   - Acceptance: Capture, Today, Plan, Ledger, Menu, and one tray reading load with no console errors or warnings, with no API key set.
 - [ ] Client bundle does not call the vision API host.
   - Acceptance: `npm run build` output contains no request URL for the vision provider. Live analysis remains a call to `/api/analyze`.
