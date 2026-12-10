@@ -112,6 +112,11 @@ Not required for the deadline. Pick these up only after M3 is done and the freez
 - [x] Share-table pounds entered in the same pass as the scrap photos.
 - [x] A print stylesheet review so the Plan page is usable on paper.
 
+## Release follow-ups
+
+- [x] Show saved batch counts in Plan even when no tray was logged.
+  - Acceptance: The next matching weekday shows the latest recorded count and date, including zero, without changing the recommendation.
+
 ## Not doing
 
 - Accounts, student names, face photos, or a school directory.

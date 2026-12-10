@@ -162,6 +162,39 @@ describe("sample cafeteria cook plan", () => {
     expect(weekdayOf("2026-11-26")).toBe("thu");
   });
 
+  it("uses actual counts from a service without tray readings", () => {
+    const date = "2026-12-11";
+    const forDate = "2026-12-18";
+    const historyDates = state.days.map((day) => day.date);
+    const plan = buildCookPlan({
+      ...state,
+      production: [
+        { date, menuItemId: "pizza", batchesCooked: 0 },
+        ...state.production,
+        { date: "2026-12-14", menuItemId: "pizza", batchesCooked: 9 },
+        { date, menuItemId: "milk", batchesCooked: 5 },
+        { date: forDate, menuItemId: "pizza", batchesCooked: 10 },
+      ],
+      dates: [forDate],
+      historyDates,
+    });
+
+    expect(historyDates).not.toContain(date);
+    expect(plan.find((item) => item.menuItemId === "pizza")).toMatchObject({
+      lastCookedDate: date,
+      lastCookedBatches: 0,
+      recommendedBatches: 12,
+    });
+    expect(plan.find((item) => item.menuItemId === "milk")).toMatchObject({
+      lastCookedDate: date,
+      lastCookedBatches: 5,
+    });
+    expect(plan.find((item) => item.menuItemId === "fruit")).toMatchObject({
+      lastCookedDate: null,
+      lastCookedBatches: null,
+    });
+  });
+
   it("recommends two fewer pizza pans from the seeded Fridays", () => {
     const plan = buildCookPlan({
       menu: state.menu,

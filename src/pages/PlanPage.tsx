@@ -72,9 +72,6 @@ export function PlanPage() {
           <p>{hero.reasoning}</p>
           <p className="hero-aside">
             Cooking less could prevent about {formatLb(hero.avoidedEdibleLb)} of edible waste if the extra batches would come back at the same rate.
-            {hero.lastCookedBatches !== null && hero.lastCookedDate && hero.lastCookedBatches !== hero.habitualBatches
-              ? ` Last ${hero.weekdayName}, the kitchen cooked ${hero.lastCookedBatches} ${pluralUnit(hero.batchUnit, hero.lastCookedBatches)}. The usual plan is ${hero.habitualBatches}.`
-              : ""}
           </p>
         </section>
       ) : (
@@ -159,6 +156,12 @@ function PlanCard({ item }: { item: CookRecommendation }) {
           </dd>
         </div>
       </dl>
+      {item.lastCookedDate && item.lastCookedBatches !== null ? (
+        <p className="quiet">
+          The last recorded count was {item.lastCookedBatches} {pluralUnit(item.batchUnit, item.lastCookedBatches)} on{" "}
+          {formatWeekdayDate(item.lastCookedDate)}.
+        </p>
+      ) : null}
       <p className="reasoning">{item.reasoning}</p>
       {item.batchesFewer > 0 ? (
         <p className="quiet">About {formatLb(item.avoidedEdibleLb)} less edible waste for this service.</p>

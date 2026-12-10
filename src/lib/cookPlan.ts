@@ -1,4 +1,4 @@
-import { WEEKDAY_NAME, weekdayOf } from "./dates";
+import { isISODate, WEEKDAY_NAME, weekdayOf } from "./dates";
 import {
   clamp01,
   ediblePoundsFromPortions,
@@ -161,6 +161,9 @@ export function buildCookPlan(input: {
     const weekdayName = WEEKDAY_NAME[weekday];
     const priorDates = historyDatesFor(input.historyDates, weekday, forDate);
     const lastDate = priorDates.length > 0 ? priorDates[priorDates.length - 1] : null;
+    const productionHistory = input.production
+      .filter((record) => record.date < forDate && isISODate(record.date) && weekdayOf(record.date) === weekday)
+      .sort((first, second) => second.date.localeCompare(first.date));
 
     for (const item of input.menu) {
       const habitualBatches = item.plannedBatches[weekday] ?? 0;
@@ -186,9 +189,7 @@ export function buildCookPlan(input: {
       const meanConfidence = mean(lines.map((line) => line.confidence)) ?? 0;
       const meanEdible = mean(lines.map((line) => line.edibleFraction)) ?? 1;
       const portionWeightOz = mean(lines.map((line) => line.portionWeightOz)) ?? item.portionWeightOz;
-      const lastRecord = lastDate
-        ? input.production.find((record) => record.date === lastDate && record.menuItemId === item.id)
-        : undefined;
+      const lastRecord = productionHistory.find((record) => record.menuItemId === item.id);
       const draft = {
         name: item.name,
         weekdayName,
@@ -220,8 +221,8 @@ export function buildCookPlan(input: {
         meanEdibleFraction: meanEdible,
         portionWeightOz,
         habitualBatches,
-        lastCookedBatches: lastDate ? (lastRecord?.batchesCooked ?? habitualBatches) : null,
-        lastCookedDate: lastDate,
+        lastCookedBatches: lastRecord?.batchesCooked ?? null,
+        lastCookedDate: lastRecord?.date ?? null,
         lastServiceRanOut,
         recommendedBatches: applied.recommendedBatches,
         batchesFewer: applied.batchesFewer,
