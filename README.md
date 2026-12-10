@@ -21,7 +21,14 @@ The reading does not guess ounces.
 5. The cook plan uses the leftover rate: the average fill fraction on trays where that item was present, pooled by weekday. Batches to cut = habitual batches × (leftover rate − buffer). The default buffer is 8%. The result rounds to a whole batch. A tie at half a batch rounds toward cooking less. At least one batch stays on the plan.
 6. Avoided weight assumes the batches not cooked would have come back at the same leftover rate. Cook-down already taken uses the same formula and is labeled as an estimate.
 
-Each line shows the formula, a confidence value, and a note. Sliders on a tray correct the fill fraction or the edible share. A corrected line is marked, and its confidence is set to 0.95. The plan does not increase production. A line that runs out has to be recorded before the app should cook more.
+Each line shows the formula, a confidence value, and a note. Sliders on a tray correct the fill fraction or the edible share. A corrected line is marked, and its confidence is set to 0.95. On Today, use **What ran out?** to mark an item after service. Plan holds that item’s usual batch count for the next matching weekday and flags it for review. If you expect more demand, you can change the usual count in Menu setup.
+
+## Kitchen tools
+
+- In a tray reading, choose **Compare with a scale** and enter the net weight of the leftovers in ounces. Use the difference to review the portion weights in Menu setup.
+- From Plan, choose **Record batches cooked** to enter actual counts by item and service date. Plan shows the last recorded count for the matching weekday. Ledger uses actual counts alongside tray readings to estimate waste avoided by cooking less.
+- In Capture, open **Log share-table food** to enter the day’s total pounds set aside. Ledger keeps these pounds separate from tray waste.
+- Print the Plan page from your browser for a paper copy of the cook plan.
 
 ## Demo mode
 
@@ -85,7 +92,7 @@ To try a real photo locally, copy `.env.example` to `.env`, set `OPENAI_API_KEY`
 
 ## AI assistance
 
-Cursor agents assisted the application, tests, and docs. The sample tray photographs were generated for this demo and are credited in `public/samples/CREDITS.txt`. Optional live analysis calls OpenAI vision only when a server-side `OPENAI_API_KEY` is set.
+Cursor agents and OpenAI Codex helped build the application, write tests and documentation, and verify the demo. The sample tray photographs were generated for this demo and are credited in `public/samples/CREDITS.txt`. Optional live analysis calls OpenAI vision only when a server-side `OPENAI_API_KEY` is set.
 
 ## Sample photographs
 
@@ -97,4 +104,6 @@ TrayLine does not ask for names, accounts, or a site. Photos taken in live mode 
 
 ## Project status
 
-The app runs locally in demo mode. Public hosting and the judge-facing polish pass are still open. See [ROADMAP.md](ROADMAP.md) for the milestone checklists and what is already done.
+TrayLine is deployed on Vercel. The public demo starts with fictional service history and runs without an API key. [Open the live demo](https://trayline-rose.vercel.app/)
+
+See [ROADMAP.md](ROADMAP.md) for the milestone checklists.
