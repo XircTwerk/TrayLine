@@ -30,12 +30,15 @@ Not every tray is photographed. Service totals are an extrapolation, and the scr
 
 The demo has to survive a hackathon network. Pre-measured photographs and a seeded ledger mean the story does not depend on a key, a quota, or a model having a good day.
 
+## Kitchen tools
+
+- Mark an item that ran out on Today. At the next matching cook, Plan holds the usual batch count and asks the cook to review whether to prepare more.
+- Enter the net weight from a scale in a tray reading and compare it with TrayLine’s estimate. Use the difference to check the portion table.
+- Record how many batches the kitchen actually cooked for each item and service date. Ledger uses those counts and the tray readings to estimate waste avoided.
+- Log the day’s share-table pounds from Capture. Ledger lists it as recovered food and keeps it separate from tray waste.
+
 ## What's next
 
-- A one-tap “line ran out” mark, so the plan can recommend more food and not only less.
-- A known-weight reference tray, to check the portion table against a scale once a week.
-- A production screen the cook marks as done, which would turn estimated cook-down into a confirmed batch count.
-- Share-table counts entered in the same pass as the scrap photos, instead of a seeded log.
 - A multi-site rollup that still stores no student identity.
 
 ## Theme
@@ -51,6 +54,7 @@ The pilot succeeds if edible waste per student per week falls at least 15% from 
 Disclose all of these.
 
 - **Cursor agent, Grok 4.7.** Used to design and write the application, the estimation and cook-plan code, the tests, the docs, and this submission draft.
+- **OpenAI Codex.** Helped develop and verify the app after the initial build, including accessibility and mobile improvements, deployment checks, tests, documentation, and the kitchen tools added after the first demo.
 - **Cursor image generation.** Used to create the eight sample tray photographs in `public/samples/`. They are generated images, not stock photos and not a real cafeteria. Credited in the app, the README, and `public/samples/CREDITS.txt`.
 - **OpenAI vision, optional at runtime.** `POST /api/analyze` calls the OpenAI chat completions API with a vision-capable model. The default model is `gpt-4o-mini`, overridable with `OPENAI_VISION_MODEL`. This runs only when an operator sets `OPENAI_API_KEY` on the server. The demo path does not call it. The key is not shipped to the browser.
 

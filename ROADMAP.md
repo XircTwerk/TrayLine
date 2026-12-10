@@ -1,6 +1,6 @@
 # TrayLine roadmap
 
-Current milestone: **M0**. Agents take the first unchecked task in the current milestone. See [AGENTS.md](AGENTS.md).
+M0–M3 and Stretch are complete. See [Release follow-ups](#release-follow-ups) for pre-freeze fixes and [M4](#m4--video-and-devpost) for the owner’s submission checklist.
 
 ## End goal
 
@@ -119,6 +119,9 @@ Not required for the deadline. Pick these up only after M3 is done and the freez
 
 - [x] Keep Capture reachable after opening an invalid tray link.
   - Acceptance: If a malformed or missing tray ID reaches the app, it shows the missing-tray screen and its Back to capture action. Valid encoded IDs still work.
+
+- [x] Bring the public README and recording guide up to date.
+  - Acceptance: The README links the live demo, the draft describes shipped tools, and the rehearsed script closes on the original 22% result even after logging a sample.
 
 ## Not doing
 
