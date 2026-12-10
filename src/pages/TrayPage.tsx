@@ -30,7 +30,10 @@ export function TrayPage({ id }: { id: string }) {
   const weights = sumWeights(tray.lines);
   const photo = trayPhotoSrc(tray);
   const pizzaLines = photo ? tray.lines.filter((line) => line.category === "pizza") : [];
-  const photoTitle = tray.imageId ? demoPhotoById(tray.imageId)?.title : null;
+  const samplePhoto = tray.imageId ? demoPhotoById(tray.imageId) : null;
+  const photoAlt = tray.photoDataUrl
+    ? `Tray photo for ${formatLongDate(tray.serviceDate)}`
+    : samplePhoto?.alt ?? "Sample tray photo";
   const edibleShare = weights.grossOz > 0 ? weights.edibleOz / weights.grossOz : 0;
   const adjusted = tray.lines.some((line) => line.adjusted);
 
@@ -38,14 +41,14 @@ export function TrayPage({ id }: { id: string }) {
     <div className="page tray-reading">
       <PageHeader
         eyebrow={providerLabel(tray.provider, tray.imageId)}
-        title={photoTitle ?? "Tray reading"}
+        title={samplePhoto?.title ?? "Tray reading"}
         lede={`${formatLongDate(tray.serviceDate)}. Confidence ${confidenceLabel(tray.overallConfidence).toLowerCase()}, ${formatConfidence(tray.overallConfidence)}.`}
       />
 
       <div className="tray-photo">
         <div className={pizzaLines.length ? "photo-frame with-pizza-formula" : "photo-frame"}>
           {photo ? (
-            <img src={photo} alt={photoTitle ? `${photoTitle}. ${tray.notes}` : "Photographed tray"} />
+            <img src={photo} alt={photoAlt} />
           ) : (
             <div className="placeholder">
               <p>No photograph stored for this counted tray.</p>

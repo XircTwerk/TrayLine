@@ -14,6 +14,7 @@ export interface DemoPhotoLine {
 export interface DemoPhoto {
   id: string;
   src: string;
+  alt: string;
   title: string;
   caption: string;
   looksLike: Weekday | null;
@@ -27,6 +28,7 @@ export const DEMO_PHOTOS: DemoPhoto[] = [
   {
     id: "pizza-heavy",
     src: "/samples/pizza-heavy.jpg",
+    alt: "Tray with a bite missing from a pizza slice, a few green beans, and a capped milk carton beside it.",
     title: "Most of a slice",
     caption: "One bite gone, beans barely touched, sealed carton.",
     looksLike: "fri",
@@ -60,6 +62,7 @@ export const DEMO_PHOTOS: DemoPhoto[] = [
   {
     id: "pizza-crust",
     src: "/samples/pizza-crust.jpg",
+    alt: "Tray with a pizza crust, a single green bean, and a crumpled wrapper.",
     title: "Crust only",
     caption: "The slice was eaten. A crust and one bean remain.",
     looksLike: "fri",
@@ -92,6 +95,7 @@ export const DEMO_PHOTOS: DemoPhoto[] = [
   {
     id: "tenders",
     src: "/samples/tenders.jpg",
+    alt: "Tray with one breaded chicken tender, several baby carrots, an apple core, and a milk carton.",
     title: "One tender left",
     caption: "Carrots mostly uneaten. The apple is a core.",
     looksLike: "mon",
@@ -131,6 +135,7 @@ export const DEMO_PHOTOS: DemoPhoto[] = [
   {
     id: "pasta",
     src: "/samples/pasta.jpg",
+    alt: "Tray with most of a serving of spaghetti, three broccoli florets, and an open milk carton.",
     title: "Pasta still full",
     caption: "Most of the pasta came back. Milk is about half.",
     looksLike: "tue",
@@ -163,6 +168,7 @@ export const DEMO_PHOTOS: DemoPhoto[] = [
   {
     id: "vegetables",
     src: "/samples/vegetables.jpg",
+    alt: "Tray with a full compartment of mixed vegetables, two grapes, and a milk carton beside it.",
     title: "Vegetables untouched",
     caption: "The entree is gone. The vegetables look unserved.",
     looksLike: "wed",
@@ -202,6 +208,7 @@ export const DEMO_PHOTOS: DemoPhoto[] = [
   {
     id: "milk-fruit",
     src: "/samples/milk-fruit.jpg",
+    alt: "Tray with a whole red apple and a capped milk carton in otherwise empty compartments.",
     title: "Whole apple and milk",
     caption: "A neat tray. Both the apple and the carton are untouched.",
     looksLike: null,
@@ -227,6 +234,7 @@ export const DEMO_PHOTOS: DemoPhoto[] = [
   {
     id: "mixed",
     src: "/samples/mixed.jpg",
+    alt: "Tray with a partly eaten pizza slice, a small pile of corn, a banana peel, and an open milk carton.",
     title: "Slice, corn, and a peel",
     caption: "Pizza is partly eaten. The banana is only a peel.",
     looksLike: "fri",
@@ -266,6 +274,7 @@ export const DEMO_PHOTOS: DemoPhoto[] = [
   {
     id: "clean",
     src: "/samples/clean.jpg",
+    alt: "Nearly empty tray with crumbs and a crumpled napkin, with a capped milk carton at its edge.",
     title: "Crumbs and a full carton",
     caption: "The compartments look clear. The carton is still sealed.",
     looksLike: "mon",

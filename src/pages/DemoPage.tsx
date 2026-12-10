@@ -45,7 +45,7 @@ export function DemoPage() {
 
       {step.id === "tray" && (
         <section className="section demo-card">
-          <img className="demo-photo" src={photo.src} alt="Sample lunch tray with a mostly uneaten pizza slice, green beans, and a sealed carton" />
+          <img className="demo-photo" src={photo.src} alt={photo.alt} />
           <h2>Friday pizza tray</h2>
           <p>{photo.caption} See how TrayLine turns the pizza left on this tray into ounces.</p>
           <button type="button" className="btn primary" onClick={() => navigate("/demo?step=formula")}>
