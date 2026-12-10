@@ -55,6 +55,8 @@ Open http://127.0.0.1:5173. On Capture, choose **Start walkthrough** to see the 
 
 ## Tests
 
+GitHub Actions runs tests, lint, and the production build for pull requests into `main` and after merges. The workflow uses Node 22 and installs from `package-lock.json`.
+
 ```bash
 npm test
 npm run lint
