@@ -52,6 +52,7 @@ function Icon({ name }: { name: string }) {
 
 function isActive(path: string, href: string): boolean {
   if (href === "/") return path === "/" || path.startsWith("/tray/");
+  if (href === "/plan") return path === "/plan" || path === "/production";
   return path === href;
 }
 
@@ -67,6 +68,7 @@ export function Shell({ children }: { children: ReactNode }) {
       "/demo": "Judge walkthrough",
       "/today": "Kitchen board",
       "/plan": "Next cook",
+      "/production": "Record batches cooked",
       "/ledger": "Waste ledger",
       "/menu": "Menu and portions",
     };

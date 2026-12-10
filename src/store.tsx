@@ -1,3 +1,4 @@
+import { updateProductionCount } from "./lib/production";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { clamp01, mean } from "./lib/estimation";
 import { makeId } from "./lib/tray";
@@ -15,6 +16,7 @@ interface StoreValue {
   ) => void;
   deleteTray: (trayId: string) => void;
   updateServiceDay: (date: string, mealsServed: number) => void;
+  recordProduction: (date: string, menuItemId: string, batchesCooked: number | null) => void;
   toggleRunout: (date: string, menuItemId: string) => void;
   updateSettings: (patch: Partial<MenuSettings>) => void;
   updateMenuItem: (item: MenuItem) => void;
@@ -110,6 +112,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ...current,
           days: current.days.map((day) => (day.date === date ? { ...day, mealsServed: meals } : day)),
         }));
+      },
+      recordProduction(date, menuItemId, batchesCooked) {
+        setState((current) => {
+          if (!current.menu.some((item) => item.id === menuItemId)) return current;
+          const production = updateProductionCount(current.production, date, menuItemId, batchesCooked);
+          return production === current.production ? current : { ...current, production };
+        });
       },
       toggleRunout(date, menuItemId) {
         setState((current) => {

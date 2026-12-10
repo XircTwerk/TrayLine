@@ -33,6 +33,9 @@ export function PlanPage() {
       <div className="page">
         <PageHeader eyebrow="Production" title="Next cook" />
         <EmptyState title="No batches planned yet" body="Enter your usual batches by weekday in Menu setup, or restore the sample cafeteria to try a plan.">
+          <button type="button" className="btn ghost" onClick={() => navigate("/production")}>
+            Record batches cooked
+          </button>
           <button type="button" className="btn primary" onClick={() => navigate("/menu")}>
             Menu setup
           </button>
@@ -48,6 +51,12 @@ export function PlanPage() {
         title="Next cook"
         lede={`The next service is ${dates[0] ? formatWeekdayDate(dates[0]) : "the next weekday"}. The plan uses what usually comes back on that weekday, with a leftover buffer of ${formatPct(state.settings.targetLeftoverRate)}.`}
       />
+
+      <div className="capture-actions">
+        <button type="button" className="btn ghost" onClick={() => navigate("/production")}>
+          Record batches cooked
+        </button>
+      </div>
 
       {hero ? (
         <section className="hero">
