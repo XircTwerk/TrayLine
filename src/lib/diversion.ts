@@ -9,6 +9,11 @@ export function shareTablePoundsForDate(entries: DiversionEntry[], date: string)
   return entries.find((entry) => entry.id === shareTableId(date))?.pounds ?? null;
 }
 
+export function sampleShareTablePoundsForDate(entries: DiversionEntry[], date: string): number | null {
+  const sampleEntries = entries.filter((entry) => entry.date === date && entry.kind === "share-table" && entry.sample);
+  return sampleEntries.length > 0 ? sampleEntries.reduce((total, entry) => total + entry.pounds, 0) : null;
+}
+
 export function updateShareTablePounds(entries: DiversionEntry[], date: string, pounds: number): DiversionEntry[] {
   if (!isISODate(date) || !Number.isFinite(pounds) || pounds < 0) return entries;
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { allCookDown, rollupDays, rollupWeeks, withWeekOverWeek } from "../src/lib/ledger";
 import { createSampleState, SAMPLE_DATES } from "../src/lib/seed";
 import { weekdayOf } from "../src/lib/dates";
-import { shareTablePoundsForDate, updateShareTablePounds } from "../src/lib/diversion";
+import { sampleShareTablePoundsForDate, shareTablePoundsForDate, updateShareTablePounds } from "../src/lib/diversion";
 
 describe("sample ledger", () => {
   const state = createSampleState();
@@ -60,6 +60,17 @@ describe("sample ledger", () => {
 });
 
 describe("share-table recovery", () => {
+  it("reports seeded share-table pounds separately from saved pounds and donations", () => {
+    const original = createSampleState().diversions;
+    const date = "2026-12-04";
+    const logged = updateShareTablePounds(original, date, 2.5);
+
+    expect(sampleShareTablePoundsForDate(logged, date)).toBe(5.4);
+    expect(sampleShareTablePoundsForDate(logged, "2026-11-13")).toBe(6);
+    expect(shareTablePoundsForDate(logged, date)).toBe(2.5);
+    expect(sampleShareTablePoundsForDate(updateShareTablePounds([], date, 2.5), date)).toBeNull();
+  });
+
   it("updates one entry per date without changing existing sample recovery", () => {
     const original = createSampleState().diversions;
     const date = "2026-12-04";
