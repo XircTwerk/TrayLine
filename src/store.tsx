@@ -1,14 +1,16 @@
 import { updateProductionCount } from "./lib/production";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { updateShareTablePounds } from "./lib/diversion";
 import { clamp01, mean } from "./lib/estimation";
 import { makeId } from "./lib/tray";
 import { createSampleState } from "./lib/seed";
-import { loadState, saveState } from "./lib/storage";
+import { loadState, saveState, type SaveStatus } from "./lib/storage";
 import { WEEKDAYS, type AppState, type FoodCategory, type MenuItem, type MenuSettings, type TrayRecord, type Weekday } from "./types";
 
 interface StoreValue {
   state: AppState;
+  saveStatus: SaveStatus;
+  retrySave: () => void;
   logTray: (tray: TrayRecord) => void;
   setShareTablePounds: (date: string, pounds: number) => void;
   updateTrayLine: (
@@ -54,13 +56,18 @@ function sanitizeItem(item: MenuItem): MenuItem {
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(() => loadState());
 
-  useEffect(() => {
-    saveState(state);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
+  const retrySave = useCallback(() => {
+    setSaveStatus(saveState(state));
   }, [state]);
+
+  useEffect(retrySave, [retrySave]);
 
   const value = useMemo<StoreValue>(() => {
     return {
       state,
+      saveStatus,
+      retrySave,
       logTray(tray) {
         setState((current) => {
           const exists = current.days.some((day) => day.date === tray.serviceDate);
@@ -194,7 +201,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         }));
       },
     };
-  }, [state]);
+  }, [state, saveStatus, retrySave]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
