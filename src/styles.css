@@ -553,8 +553,56 @@ legend { padding: 0 6px; color: var(--ink-soft); font-size: 0.85rem; }
   .scanner::after { animation: none; top: 12px; }
 }
 
+.plan-print-note { display: none; }
+
 @media print {
   .bottom-nav, .topbar, .capture-actions, .skip-link { display: none !important; }
   .sample-banner, .main { margin: 0; }
   body { background: white; }
+
+  @page trayline-plan { margin: 12mm; }
+  html:has(.plan-page) { background: white; }
+  body:has(.plan-page) { page: trayline-plan; }
+  body:has(.plan-page) .sample-banner { display: none; }
+  .main:has(.plan-page) { max-width: none; padding: 0; }
+
+  .plan-page {
+    --ink: #111;
+    --ink-soft: #222;
+    --line: #a3a3a3;
+    --green: #111;
+    --green-ink: #111;
+    color: var(--ink);
+    font-size: 10pt;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .plan-page :is(button, a.btn) { display: none; }
+  .plan-page .plan-print-note { display: block; font-weight: 600; }
+  .plan-page .page-head { max-width: none; }
+
+  .plan-page,
+  .plan-page :is(.section, .plan-list) { display: block; }
+  .plan-page > * + * { margin-top: 10pt; }
+  .plan-page .plan-card + .plan-card { margin-top: 6pt; }
+  .plan-page .section > h2 { margin-bottom: 6pt; }
+  .plan-page .section { padding: 0; border: 0; }
+
+  .plan-page :is(.section, .hero, .plan-card, .method, .empty, .callout, .note, .stats div) {
+    background: none;
+    box-shadow: none;
+  }
+  .plan-page .plan-card.cut { border-color: var(--line); }
+  .plan-page .plan-card .headline { font-size: 12pt; }
+  .plan-page .note { color: var(--ink); }
+  .plan-page :is(.page-head, .hero, .plan-card, .method, .empty, .callout, .note) {
+    break-inside: avoid;
+  }
+  .plan-page :is(h1, h2, h3) { break-after: avoid; }
+  .plan-page h1 { font-size: 22pt; }
+  .plan-page h2 { font-size: 15pt; }
+  .plan-page h3 { font-size: 12pt; }
+  .plan-page :is(.lede, .eyebrow, .quiet, .reasoning, .stats dt) { font-size: 10pt; }
+  .plan-page .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6pt; }
+  .plan-page .stats div { padding: 2pt 0; }
 }

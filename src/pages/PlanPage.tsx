@@ -27,11 +27,17 @@ export function PlanPage() {
   const pizza = cuts.find((item) => item.menuItemId === "pizza");
   const biggest = [...cuts].sort((a, b) => b.avoidedEdibleLb - a.avoidedEdibleLb)[0];
   const hero = pizza ?? biggest;
+  const sampleNote = state.sampleHistory
+    ? "Sample data. This cook plan uses fictional tray readings."
+    : state.trays.some((tray) => tray.sample)
+      ? "This cook plan includes sample tray readings."
+      : null;
 
   if (plan.length === 0) {
     return (
-      <div className="page">
+      <div className="page plan-page">
         <PageHeader eyebrow="Production" title="Next cook" />
+        {sampleNote ? <p className="plan-print-note">{sampleNote}</p> : null}
         <EmptyState title="No batches planned yet" body="Enter your usual batches by weekday in Menu setup, or restore the sample cafeteria to try a plan.">
           <button type="button" className="btn ghost" onClick={() => navigate("/production")}>
             Record batches cooked
@@ -45,12 +51,13 @@ export function PlanPage() {
   }
 
   return (
-    <div className="page">
+    <div className="page plan-page">
       <PageHeader
         eyebrow="Production"
         title="Next cook"
         lede={`The next service is ${dates[0] ? formatWeekdayDate(dates[0]) : "the next weekday"}. The plan uses what usually comes back on that weekday, with a leftover buffer of ${formatPct(state.settings.targetLeftoverRate)}.`}
       />
+      {sampleNote ? <p className="plan-print-note">{sampleNote}</p> : null}
 
       <div className="capture-actions">
         <button type="button" className="btn ghost" onClick={() => navigate("/production")}>
