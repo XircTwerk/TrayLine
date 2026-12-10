@@ -13,17 +13,20 @@ function dayTick(iso: string): string {
 
 export function WasteBars({ days }: { days: DayRollup[] }) {
   const descriptionId = useId();
-  if (days.length === 0) return null;
-  const max = Math.max(...days.map((day) => day.edibleLb), 1);
+  const sampled = days.flatMap(({ date, categories, waste }) =>
+    waste ? [{ date, categories, edibleLb: waste.edibleLb }] : [],
+  );
+  if (sampled.length === 0) return null;
+  const max = Math.max(...sampled.map((day) => day.edibleLb), 1);
   const slot = 48;
   const height = 228;
   const padTop = 16;
   const padBottom = 42;
   const axis = 44;
   const inner = height - padTop - padBottom;
-  const width = axis + days.length * slot + 8;
+  const width = axis + sampled.length * slot + 8;
   const present = new Set<FoodCategory>();
-  for (const day of days) {
+  for (const day of sampled) {
     for (const category of day.categories) {
       if (category.edibleLb > 0.05) present.add(category.category);
     }
@@ -50,7 +53,7 @@ export function WasteBars({ days }: { days: DayRollup[] }) {
               </g>
             );
           })}
-          {days.map((day, index) => {
+          {sampled.map((day, index) => {
             let cursor = padTop + inner;
             const x = axis + index * slot + 10;
             return (
@@ -91,7 +94,7 @@ export function WasteBars({ days }: { days: DayRollup[] }) {
         ))}
       </ul>
       <p id={descriptionId} className="quiet">
-        Pounds are estimated from logged trays and meals served. The table below gives daily totals.
+        The chart uses days with logged trays. Pounds are estimated from those trays and the meals served.
         Choose a date to see the breakdown by category.
       </p>
     </div>

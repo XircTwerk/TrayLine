@@ -38,9 +38,9 @@ export function LedgerPage() {
     );
   }
 
-  const serviceWeeks = weeks.weeks.filter((week) => week.serviceDays > 0);
-  const first = serviceWeeks[0];
-  const last = serviceWeeks[serviceWeeks.length - 1];
+  const sampledWeeks = weeks.weeks.flatMap((week) => week.waste ? [{ ...week, waste: week.waste }] : []);
+  const first = sampledWeeks[0];
+  const last = sampledWeeks[sampledWeeks.length - 1];
   const diversions = [...state.diversions].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
@@ -51,14 +51,14 @@ export function LedgerPage() {
         lede="Compare edible waste per meal across weeks, and see how much food was recovered or saved by cooking less."
       />
 
-      {first && last && serviceWeeks.length > 1 ? (
+      {first && last && sampledWeeks.length > 1 ? (
         <section className="hero">
           <p className="eyebrow">
             {first.label} to {last.label}
           </p>
-          <h2>{formatOzPrecise(last.ozPerMeal)} of edible waste per meal in the latest week with service</h2>
+          <h2>{formatOzPrecise(last.waste.ozPerMeal)} of edible waste per meal in the latest week with logged trays</h2>
           <p>
-            The first week averaged {formatOzPrecise(first.ozPerMeal)} per meal. The change was {signedDelta(displayedOzDelta(last.ozPerMeal, first.ozPerMeal) ?? 0, "oz", 2)} per meal. That week had {formatLb(last.divertedLb)} of food diverted, including {formatLb(last.recoveredLb)} recovered and an estimated {formatLb(last.cookDownLb)} saved by cooking less.
+            The first week averaged {formatOzPrecise(first.waste.ozPerMeal)} per meal. The change was {signedDelta(displayedOzDelta(last.waste.ozPerMeal, first.waste.ozPerMeal) ?? 0, "oz", 2)} per meal. That week had {formatLb(last.divertedLb)} of food diverted, including {formatLb(last.recoveredLb)} recovered and an estimated {formatLb(last.cookDownLb)} saved by cooking less.
           </p>
         </section>
       ) : null}
@@ -81,20 +81,20 @@ export function LedgerPage() {
             <tbody>
               {weeks.weeks.map((week, index) => {
                 const prior = weeks.weeks[index - 1];
-                const hasService = week.serviceDays > 0;
-                const delta = hasService && prior?.serviceDays
-                  ? displayedOzDelta(week.ozPerMeal, prior.ozPerMeal)
-                  : null;
+                const delta = displayedOzDelta(week.waste?.ozPerMeal, prior?.waste?.ozPerMeal);
                 return (
                   <tr key={week.start}>
                     <td>
                       {week.label}
                       {week.shortWeek ? <small className="sub"> Short week</small> : null}
                     </td>
-                    <td>{week.serviceDays}</td>
-                    <td>{hasService ? formatLb(week.edibleLb) : "—"}</td>
-                    <td>{hasService ? formatOzPrecise(week.ozPerMeal) : "—"}</td>
-                    <td>{hasService ? formatLb(week.lbPerStudent) : "—"}</td>
+                    <td>
+                      {week.serviceDays}
+                      {week.sampledDays < week.serviceDays ? <small className="sub">{week.sampledDays} with trays</small> : null}
+                    </td>
+                    <td>{week.waste ? formatLb(week.waste.edibleLb) : "—"}</td>
+                    <td>{week.waste ? formatOzPrecise(week.waste.ozPerMeal) : "—"}</td>
+                    <td>{week.waste ? formatLb(week.waste.lbPerStudent) : "—"}</td>
                     <td className={deltaClass(delta)}>
                       {delta === null ? "—" : signedDelta(delta, "oz", 2)}
                     </td>
@@ -111,7 +111,7 @@ export function LedgerPage() {
           </table>
         </div>
         <p className="quiet">
-          The per-student estimate assumes a student ate on every service day that week. Compare ounces per meal when weeks have different numbers of service days.
+          Waste estimates cover days with logged trays. The per-student estimate adds up the daily averages on those days. Compare ounces per meal when weeks have different numbers of days with trays.
         </p>
       </section>
 
@@ -121,14 +121,14 @@ export function LedgerPage() {
 
       <section className="section">
         <h2>Edible ounces per meal</h2>
-        {serviceWeeks.length === 0 ? (
+        {sampledWeeks.length === 0 ? (
           <p className="quiet">Log a tray to see waste per meal.</p>
         ) : (
           <TrendLine
             label="Edible ounces per meal by week"
             suffix=" oz"
             descriptionId={chartDescriptionId}
-            points={serviceWeeks.map((week) => ({ label: formatShortDate(week.start), value: week.ozPerMeal }))}
+            points={sampledWeeks.map((week) => ({ label: formatShortDate(week.start), value: week.waste.ozPerMeal }))}
           />
         )}
       </section>
@@ -208,7 +208,7 @@ function MetricNote() {
       </p>
       {open ? (
         <p>
-          Try comparing four weeks before the change with four weeks on the same menu cycle afterward. Use ounces per meal to account for shorter weeks. Pounds diverted include recovered food and the estimated savings from cooking less.
+          Try comparing four weeks before the change with four weeks on the same menu cycle afterward. Pounds diverted include recovered food and the estimated savings from cooking less.
         </p>
       ) : null}
       <button type="button" className="btn ghost" onClick={() => setOpen((value) => !value)}>
@@ -218,8 +218,8 @@ function MetricNote() {
   );
 }
 
-function displayedOzDelta(current: number, previous: number | null): number | null {
-  if (previous === null) return null;
+function displayedOzDelta(current?: number, previous?: number): number | null {
+  if (current === undefined || previous === undefined) return null;
   return Number(current.toFixed(2)) - Number(previous.toFixed(2));
 }
 

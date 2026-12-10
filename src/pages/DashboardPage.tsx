@@ -37,6 +37,7 @@ export function DashboardPage() {
   const later = index < days.length - 1 ? days[index + 1] : null;
   const weekday = weekdayOf(day.date);
   const offered = weekday ? state.menu.filter((item) => item.plannedBatches[weekday] > 0) : [];
+  const { waste } = day;
 
   return (
     <div className="page">
@@ -67,15 +68,15 @@ export function DashboardPage() {
 
       <div className="kpis">
         <article className="kpi waste">
-          <strong>{formatLb(day.edibleLb)}</strong>
+          <strong>{waste ? formatLb(waste.edibleLb) : "—"}</strong>
           <span>Edible waste</span>
         </article>
         <article className="kpi">
-          <strong>{formatLb(day.inedibleLb)}</strong>
+          <strong>{waste ? formatLb(waste.inedibleLb) : "—"}</strong>
           <span>Inedible waste</span>
         </article>
         <article className="kpi">
-          <strong>{formatOzPrecise(day.edibleOzPerMeal)}</strong>
+          <strong>{waste ? formatOzPrecise(waste.edibleOzPerMeal) : "—"}</strong>
           <span>Edible waste per meal</span>
         </article>
         <article className="kpi">
@@ -87,7 +88,9 @@ export function DashboardPage() {
         </article>
       </div>
       <p className="quiet">
-        {confidenceLabel(day.confidence)} confidence · {formatConfidence(day.confidence)}. The estimate assumes the logged trays are typical of the {day.mealsServed} meals served.
+        {waste
+          ? `${confidenceLabel(waste.confidence)} confidence · ${formatConfidence(waste.confidence)}. The estimate assumes the logged trays are typical of the ${day.mealsServed} meals served.`
+          : "Log a tray to estimate waste for this service date."}
       </p>
       <label className="inline-field">
         Meals served
@@ -176,8 +179,8 @@ export function DashboardPage() {
                       {formatShortDate(item.date)}
                     </button>
                   </td>
-                  <td>{formatLb(item.edibleLb)}</td>
-                  <td>{formatOzPrecise(item.edibleOzPerMeal)}</td>
+                  <td>{item.waste ? formatLb(item.waste.edibleLb) : "—"}</td>
+                  <td>{item.waste ? formatOzPrecise(item.waste.edibleOzPerMeal) : "—"}</td>
                   <td>{item.traysSampled}</td>
                 </tr>
               ))}
