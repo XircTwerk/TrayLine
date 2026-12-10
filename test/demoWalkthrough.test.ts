@@ -34,6 +34,7 @@ describe("Friday pizza walkthrough", () => {
   it("shows the seeded Friday recommendation without a tray store", () => {
     const page = renderWalkthrough("step=plan");
     expect(page).toContain("Friday pizza leftovers were 22%. Cook two fewer pans.");
+    expect(page).toContain("The plan uses a buffer of 8%.");
     expect(page).toContain("14 pans");
     expect(page).toContain("12 pans");
   });
