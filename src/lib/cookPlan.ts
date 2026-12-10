@@ -131,7 +131,7 @@ export function planReasoning(rec: {
   if (!rec.ready || rec.leftoverRate === null) {
     return `TrayLine uses at least ${MIN_TRAYS_FOR_PLAN} trays with ${rec.name.toLowerCase()} before suggesting a change. So far, there are ${rec.traysWithItem}.`;
   }
-  const observed = `On ${rec.weekdayName} trays with ${rec.name.toLowerCase()}, an average of ${formatPct(rec.leftoverRate)} of a portion came back. That’s based on ${rec.traysWithItem} trays, with a ${formatPct(rec.targetRate)} buffer.`;
+  const observed = `On ${rec.weekdayName} trays with ${rec.name.toLowerCase()}, an average of ${formatPct(rec.leftoverRate)} of a portion came back. That’s based on ${rec.traysWithItem} trays. The plan uses a buffer of ${formatPct(rec.targetRate)}.`;
   const math = `${rec.habitualBatches} ${pluralUnit(rec.batchUnit, rec.habitualBatches)} × ${formatPct(rec.excessRate)} above the buffer = ${rec.rawCut.toFixed(2)}.`;
   if (rec.batchesFewer === 0) {
     return `${observed} ${math} That rounds to no change. Keep ${rec.habitualBatches} ${pluralUnit(rec.batchUnit, rec.habitualBatches)}.`;

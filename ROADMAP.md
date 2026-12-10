@@ -135,6 +135,9 @@ Not required for the deadline. Pick these up only after M3 is done and the freez
 - [x] Keep missing tray readings out of waste estimates and trends.
   - Acceptance: An unsampled service keeps its date and meal count but shows no waste estimate. A logged zero counts as measured waste. Recovery and cook-down remain visible.
 
+- [x] Make the cook plan’s leftover-buffer explanation read naturally.
+  - Acceptance: Plan and the walkthrough introduce the selected buffer without an awkward article. The seeded 22% headline and arithmetic stay intact.
+
 ## Not doing
 
 - Accounts, student names, face photos, or a school directory.
