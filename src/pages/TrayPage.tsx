@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { EmptyState, PageHeader } from "../components/States";
+import { TrayScaleCheck } from "../components/TrayScaleCheck";
 import { formatLongDate, formatWeekdayDate } from "../lib/dates";
 import { demoPhotoById } from "../lib/demoPhotos";
 import { estimateLineWeight, sumWeights } from "../lib/estimation";
@@ -96,6 +97,8 @@ export function TrayPage({ id }: { id: string }) {
           Edible is food a student could still have eaten. Peel, core, and packaging stay in the inedible share.
         </p>
       </section>
+
+      <TrayScaleCheck key={tray.id} estimatedOz={weights.grossOz} />
 
       <section className="section">
         <h2>By category</h2>
