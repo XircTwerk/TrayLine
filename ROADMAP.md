@@ -85,7 +85,7 @@ What already exists: focus-visible rings and `prefers-reduced-motion` in `src/st
   - Acceptance: every informative image has a text alternative. Decorative images stay `alt=""` only when the adjacent text names the same tray.
 - [x] Console is clean in demo mode.
   - Acceptance: Capture, Today, Plan, Ledger, Menu, and one tray reading load with no console errors or warnings, with no API key set.
-- [ ] Client bundle does not call the vision API host.
+- [x] Client bundle does not call the vision API host.
   - Acceptance: `npm run build` output contains no request URL for the vision provider. Live analysis remains a call to `/api/analyze`.
 - [ ] Tests cover any logic added in M1 or M2.
   - Acceptance: `npm test`, `npm run lint`, and `npm run build` pass. New branching in estimation, the cook plan, or the ledger has a test.
