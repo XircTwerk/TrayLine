@@ -37,6 +37,10 @@ export function toISODate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+export function isISODate(date: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && toISODate(parseISODate(date)) === date;
+}
+
 export function weekdayOf(iso: string): Weekday | null {
   return WEEKDAY_BY_INDEX[parseISODate(iso).getDay()] ?? null;
 }

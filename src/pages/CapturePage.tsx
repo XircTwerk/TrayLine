@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { EmptyState, ErrorNote, LoadingNote, PageHeader } from "../components/States";
-import { WEEKDAY_NAME, toISODate, weekdayOf } from "../lib/dates";
+import { WEEKDAY_NAME, formatLongDate, isISODate, toISODate, weekdayOf } from "../lib/dates";
 import { DEMO_PHOTOS, SAMPLE_CREDIT, demoPhotoById, type DemoPhoto } from "../lib/demoPhotos";
+import { shareTablePoundsForDate } from "../lib/diversion";
 import { formatLb, formatOzPrecise } from "../lib/format";
 import { fileToJpeg } from "../lib/imageFile";
 import { rollupDay } from "../lib/ledger";
@@ -156,7 +157,14 @@ export function CapturePage() {
         <div className="date-row">
           <label>
             Service date
-            <input type="date" value={serviceDate} onChange={(event) => setServiceDate(event.target.value)} />
+            <input
+              type="date"
+              value={serviceDate}
+              onChange={(event) => {
+                const date = event.target.value;
+                if (isISODate(date)) setServiceDate(date);
+              }}
+            />
           </label>
           {lastFriday && serviceDate !== lastFriday ? (
             <button type="button" className="btn ghost" onClick={() => setServiceDate(lastFriday)}>
@@ -260,6 +268,7 @@ export function CapturePage() {
             </div>
           </ErrorNote>
         ) : null}
+        <ShareTableRecovery key={serviceDate} date={serviceDate} />
       </section>
 
       <section className="section">
@@ -339,6 +348,49 @@ export function CapturePage() {
         )}
       </section>
     </div>
+  );
+}
+
+function ShareTableRecovery({ date }: { date: string }) {
+  const { state, setShareTablePounds } = useStore();
+  const saved = shareTablePoundsForDate(state.diversions, date);
+  const [draft, setDraft] = useState(saved === null ? "" : String(saved));
+  const pounds = draft.trim() === "" ? NaN : Number(draft);
+  const canSave = Number.isFinite(pounds) && pounds >= 0 && pounds !== (saved ?? 0);
+
+  return (
+    <details className="share-table-recovery">
+      <summary>Log share-table food</summary>
+      <form
+        className="capture-actions"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!canSave) return;
+          setShareTablePounds(date, pounds);
+          if (pounds === 0) setDraft("");
+        }}
+      >
+        <label>
+          Share-table weight (lb)
+          <input
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="any"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+          />
+        </label>
+        <button type="submit" className="btn ghost" disabled={!canSave}>
+          Save share-table weight
+        </button>
+      </form>
+      <p className="quiet" role="status">
+        {saved === null
+          ? `Enter the total food set aside for the share table on ${formatLongDate(date)}.`
+          : `${formatLb(saved)} logged for ${formatLongDate(date)}. Save a new total to replace it, or enter 0 to clear it.`}
+      </p>
+    </details>
   );
 }
 

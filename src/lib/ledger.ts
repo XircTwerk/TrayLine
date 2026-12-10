@@ -202,27 +202,32 @@ export function rollupWeeks(input: {
   diversions: DiversionEntry[];
   cookDown: CookDownLine[];
 }): WeekRollup[] {
-  const groups = new Map<string, DayRollup[]>();
+  const groups = new Map<string, { days: DayRollup[]; end: string; recoveredLb: number }>();
+  function weekFor(date: string) {
+    const start = mondayOf(date);
+    const week = groups.get(start) ?? { days: [], end: date, recoveredLb: 0 };
+    if (date > week.end) week.end = date;
+    groups.set(start, week);
+    return week;
+  }
+
   for (const day of input.days) {
     if (day.traysSampled === 0 && day.mealsServed === 0) continue;
-    const key = mondayOf(day.date);
-    const list = groups.get(key) ?? [];
-    list.push(day);
-    groups.set(key, list);
+    weekFor(day.date).days.push(day);
   }
+  for (const entry of input.diversions) {
+    weekFor(entry.date).recoveredLb += entry.pounds;
+  }
+
   return [...groups.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([start, days]) => {
-      const end = days[days.length - 1]?.date ?? start;
+    .map(([start, { days, end, recoveredLb }]) => {
       const mealsServed = days.reduce((sum, day) => sum + day.mealsServed, 0);
       const edibleLb = days.reduce((sum, day) => sum + day.edibleLb, 0);
       const inedibleLb = days.reduce((sum, day) => sum + day.inedibleLb, 0);
       const ozPerMeal =
         days.length === 0 ? 0 : days.reduce((sum, day) => sum + day.edibleOzPerMeal, 0) / days.length;
       const dates = new Set(days.map((day) => day.date));
-      const recoveredLb = input.diversions
-        .filter((entry) => dates.has(entry.date))
-        .reduce((sum, entry) => sum + entry.pounds, 0);
       const cookDownLb = input.cookDown
         .filter((entry) => dates.has(entry.date))
         .reduce((sum, entry) => sum + entry.edibleLb, 0);
@@ -231,7 +236,7 @@ export function rollupWeeks(input: {
         end,
         label: formatWeekSpan(start, end),
         serviceDays: days.length,
-        shortWeek: days.length < 5,
+        shortWeek: days.length > 0 && days.length < 5,
         mealsServed,
         edibleLb,
         inedibleLb,
@@ -253,10 +258,11 @@ export interface WeekTrend extends WeekRollup {
 export function withWeekOverWeek(weeks: WeekRollup[]): WeekTrend[] {
   return weeks.map((week, index) => {
     const previous = index > 0 ? weeks[index - 1] : null;
+    const comparable = previous && previous.serviceDays > 0 && week.serviceDays > 0;
     return {
       ...week,
-      ozPerMealDelta: previous ? week.ozPerMeal - previous.ozPerMeal : null,
-      lbPerStudentDelta: previous ? week.lbPerStudent - previous.lbPerStudent : null,
+      ozPerMealDelta: comparable ? week.ozPerMeal - previous.ozPerMeal : null,
+      lbPerStudentDelta: comparable ? week.lbPerStudent - previous.lbPerStudent : null,
       divertedDelta: previous ? week.divertedLb - previous.divertedLb : null,
     };
   });

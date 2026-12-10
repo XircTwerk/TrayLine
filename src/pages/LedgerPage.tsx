@@ -29,7 +29,7 @@ export function LedgerPage() {
     return (
       <div className="page">
         <PageHeader eyebrow="Ledger" title="Waste ledger" />
-        <EmptyState title="The ledger is empty" body="Log a tray in Capture, or restore the sample cafeteria for four weeks of waste and recovery data.">
+        <EmptyState title="The ledger is empty" body="Log a tray or share-table food in Capture, or restore the sample cafeteria for four weeks of waste and recovery data.">
           <button type="button" className="btn primary" onClick={() => navigate("/menu")}>
             Menu setup
           </button>
@@ -38,8 +38,9 @@ export function LedgerPage() {
     );
   }
 
-  const first = weeks.weeks[0];
-  const last = weeks.weeks[weeks.weeks.length - 1];
+  const serviceWeeks = weeks.weeks.filter((week) => week.serviceDays > 0);
+  const first = serviceWeeks[0];
+  const last = serviceWeeks[serviceWeeks.length - 1];
   const diversions = [...state.diversions].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
@@ -50,14 +51,14 @@ export function LedgerPage() {
         lede="Compare edible waste per meal across weeks, and see how much food was recovered or saved by cooking less."
       />
 
-      {first && last && weeks.weeks.length > 1 ? (
+      {first && last && serviceWeeks.length > 1 ? (
         <section className="hero">
           <p className="eyebrow">
             {first.label} to {last.label}
           </p>
-          <h2>{formatOzPrecise(last.ozPerMeal)} of edible waste per meal in the latest week</h2>
+          <h2>{formatOzPrecise(last.ozPerMeal)} of edible waste per meal in the latest week with service</h2>
           <p>
-            The first week averaged {formatOzPrecise(first.ozPerMeal)} per meal. The change was {signedDelta(displayedOzDelta(last.ozPerMeal, first.ozPerMeal) ?? 0, "oz", 2)} per meal. The latest week had {formatLb(last.divertedLb)} of food diverted, including {formatLb(last.recoveredLb)} recovered and an estimated {formatLb(last.cookDownLb)} saved by cooking less.
+            The first week averaged {formatOzPrecise(first.ozPerMeal)} per meal. The change was {signedDelta(displayedOzDelta(last.ozPerMeal, first.ozPerMeal) ?? 0, "oz", 2)} per meal. That week had {formatLb(last.divertedLb)} of food diverted, including {formatLb(last.recoveredLb)} recovered and an estimated {formatLb(last.cookDownLb)} saved by cooking less.
           </p>
         </section>
       ) : null}
@@ -79,8 +80,11 @@ export function LedgerPage() {
             </thead>
             <tbody>
               {weeks.weeks.map((week, index) => {
-                const prior = index > 0 ? weeks.weeks[index - 1].ozPerMeal : null;
-                const delta = displayedOzDelta(week.ozPerMeal, prior);
+                const prior = weeks.weeks[index - 1];
+                const hasService = week.serviceDays > 0;
+                const delta = hasService && prior?.serviceDays
+                  ? displayedOzDelta(week.ozPerMeal, prior.ozPerMeal)
+                  : null;
                 return (
                   <tr key={week.start}>
                     <td>
@@ -88,9 +92,9 @@ export function LedgerPage() {
                       {week.shortWeek ? <small className="sub"> Short week</small> : null}
                     </td>
                     <td>{week.serviceDays}</td>
-                    <td>{formatLb(week.edibleLb)}</td>
-                    <td>{formatOzPrecise(week.ozPerMeal)}</td>
-                    <td>{formatLb(week.lbPerStudent)}</td>
+                    <td>{hasService ? formatLb(week.edibleLb) : "—"}</td>
+                    <td>{hasService ? formatOzPrecise(week.ozPerMeal) : "—"}</td>
+                    <td>{hasService ? formatLb(week.lbPerStudent) : "—"}</td>
                     <td className={deltaClass(delta)}>
                       {delta === null ? "—" : signedDelta(delta, "oz", 2)}
                     </td>
@@ -117,12 +121,16 @@ export function LedgerPage() {
 
       <section className="section">
         <h2>Edible ounces per meal</h2>
-        <TrendLine
-          label="Edible ounces per meal by week"
-          suffix=" oz"
-          descriptionId={chartDescriptionId}
-          points={weeks.weeks.map((week) => ({ label: formatShortDate(week.start), value: week.ozPerMeal }))}
-        />
+        {serviceWeeks.length === 0 ? (
+          <p className="quiet">Log a tray to see waste per meal.</p>
+        ) : (
+          <TrendLine
+            label="Edible ounces per meal by week"
+            suffix=" oz"
+            descriptionId={chartDescriptionId}
+            points={serviceWeeks.map((week) => ({ label: formatShortDate(week.start), value: week.ozPerMeal }))}
+          />
+        )}
       </section>
 
       <section className="section">
