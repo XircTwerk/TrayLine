@@ -3,7 +3,9 @@ import {
   ediblePoundsFromPortions,
   extrapolateServiceWaste,
   leftoverRate,
+  ouncesToPounds,
   sumWeights,
+  type ServiceWaste,
 } from "./estimation";
 import type {
   AppState,
@@ -32,12 +34,7 @@ export interface DayRollup {
   edibleOzSampled: number;
   inedibleOzSampled: number;
   grossOzSampled: number;
-  edibleOzPerMeal: number;
-  inedibleOzPerMeal: number;
-  edibleLb: number;
-  inedibleLb: number;
-  grossLb: number;
-  confidence: number;
+  waste: (ServiceWaste & { confidence: number }) | null;
   categories: CategoryDay[];
 }
 
@@ -52,17 +49,16 @@ export function rollupDay(input: {
   const edibleOzSampled = weights.reduce((sum, weight) => sum + weight.edibleOz, 0);
   const inedibleOzSampled = weights.reduce((sum, weight) => sum + weight.inedibleOz, 0);
   const grossOzSampled = weights.reduce((sum, weight) => sum + weight.grossOz, 0);
-  const scaled = extrapolateServiceWaste({
-    edibleOzSampled,
-    inedibleOzSampled,
-    grossOzSampled,
-    traysSampled: trays.length,
-    mealsServed: input.mealsServed,
-  });
-  const confidence =
-    trays.length === 0
-      ? 0
-      : trays.reduce((sum, tray) => sum + tray.overallConfidence, 0) / trays.length;
+  const waste = trays.length === 0 ? null : {
+    ...extrapolateServiceWaste({
+      edibleOzSampled,
+      inedibleOzSampled,
+      grossOzSampled,
+      traysSampled: trays.length,
+      mealsServed: input.mealsServed,
+    }),
+    confidence: trays.reduce((sum, tray) => sum + tray.overallConfidence, 0) / trays.length,
+  };
 
   const categories: CategoryDay[] = CATEGORY_ORDER.map((category) => {
     const lines = trays.flatMap((tray) => tray.lines).filter((line) => line.category === category);
@@ -86,12 +82,7 @@ export function rollupDay(input: {
     edibleOzSampled,
     inedibleOzSampled,
     grossOzSampled,
-    edibleOzPerMeal: scaled.edibleOzPerMeal,
-    inedibleOzPerMeal: scaled.inedibleOzPerMeal,
-    edibleLb: scaled.edibleLb,
-    inedibleLb: scaled.inedibleLb,
-    grossLb: scaled.grossLb,
-    confidence,
+    waste,
     categories,
   };
 }
@@ -185,13 +176,16 @@ export interface WeekRollup {
   end: string;
   label: string;
   serviceDays: number;
+  sampledDays: number;
   shortWeek: boolean;
   mealsServed: number;
-  edibleLb: number;
-  inedibleLb: number;
-  ozPerMeal: number;
-  /** Edible pounds for a student who ate every service day that week. */
-  lbPerStudent: number;
+  waste: {
+    edibleLb: number;
+    inedibleLb: number;
+    ozPerMeal: number;
+    /** Edible pounds for a student who ate on every sampled day that week. */
+    lbPerStudent: number;
+  } | null;
   recoveredLb: number;
   cookDownLb: number;
   divertedLb: number;
@@ -223,10 +217,14 @@ export function rollupWeeks(input: {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([start, { days, end, recoveredLb }]) => {
       const mealsServed = days.reduce((sum, day) => sum + day.mealsServed, 0);
-      const edibleLb = days.reduce((sum, day) => sum + day.edibleLb, 0);
-      const inedibleLb = days.reduce((sum, day) => sum + day.inedibleLb, 0);
-      const ozPerMeal =
-        days.length === 0 ? 0 : days.reduce((sum, day) => sum + day.edibleOzPerMeal, 0) / days.length;
+      const sampled = days.flatMap((day) => day.waste ? [day.waste] : []);
+      const dailyRatesSum = sampled.reduce((sum, day) => sum + day.edibleOzPerMeal, 0);
+      const waste = sampled.length === 0 ? null : {
+        edibleLb: sampled.reduce((sum, day) => sum + day.edibleLb, 0),
+        inedibleLb: sampled.reduce((sum, day) => sum + day.inedibleLb, 0),
+        ozPerMeal: dailyRatesSum / sampled.length,
+        lbPerStudent: ouncesToPounds(dailyRatesSum),
+      };
       const dates = new Set(days.map((day) => day.date));
       const cookDownLb = input.cookDown
         .filter((entry) => dates.has(entry.date))
@@ -236,12 +234,10 @@ export function rollupWeeks(input: {
         end,
         label: formatWeekSpan(start, end),
         serviceDays: days.length,
+        sampledDays: sampled.length,
         shortWeek: days.length > 0 && days.length < 5,
         mealsServed,
-        edibleLb,
-        inedibleLb,
-        ozPerMeal,
-        lbPerStudent: (ozPerMeal * days.length) / 16,
+        waste,
         recoveredLb,
         cookDownLb,
         divertedLb: recoveredLb + cookDownLb,
@@ -258,11 +254,13 @@ export interface WeekTrend extends WeekRollup {
 export function withWeekOverWeek(weeks: WeekRollup[]): WeekTrend[] {
   return weeks.map((week, index) => {
     const previous = index > 0 ? weeks[index - 1] : null;
-    const comparable = previous && previous.serviceDays > 0 && week.serviceDays > 0;
+    const currentWaste = week.waste;
+    const previousWaste = previous?.waste;
+    const comparable = currentWaste && previousWaste;
     return {
       ...week,
-      ozPerMealDelta: comparable ? week.ozPerMeal - previous.ozPerMeal : null,
-      lbPerStudentDelta: comparable ? week.lbPerStudent - previous.lbPerStudent : null,
+      ozPerMealDelta: comparable ? currentWaste.ozPerMeal - previousWaste.ozPerMeal : null,
+      lbPerStudentDelta: comparable ? currentWaste.lbPerStudent - previousWaste.lbPerStudent : null,
       divertedDelta: previous ? week.divertedLb - previous.divertedLb : null,
     };
   });

@@ -43,8 +43,8 @@ describe("sample ledger", () => {
     expect(weeks[3]?.divertedLb).toBeCloseTo(weeks[3]!.recoveredLb + weeks[3]!.cookDownLb, 5);
     expect(weeks[0]?.ozPerMealDelta).toBeNull();
     expect(weeks[1]?.ozPerMealDelta).not.toBeNull();
-    expect(weeks.every((week) => week.edibleLb > 0)).toBe(true);
-    expect(weeks.every((week) => week.lbPerStudent > 0)).toBe(true);
+    expect(weeks.every((week) => (week.waste?.edibleLb ?? 0) > 0)).toBe(true);
+    expect(weeks.every((week) => (week.waste?.lbPerStudent ?? 0) > 0)).toBe(true);
     const lastFriday = days.find((day) => day.date === "2026-12-04");
     expect(lastFriday?.traysSampled).toBe(30);
     expect(lastFriday?.categories.some((category) => category.category === "pizza")).toBe(true);
@@ -52,10 +52,64 @@ describe("sample ledger", () => {
 
   it("does not treat the short week as five days of waste per student", () => {
     const short = weeks[2];
-    expect(short).toBeDefined();
-    if (!short) return;
-    expect(short.lbPerStudent).toBeCloseTo((short.ozPerMeal * short.serviceDays) / 16, 8);
+    expect(short?.waste).toBeTruthy();
+    if (!short?.waste) return;
+    expect(short.waste.lbPerStudent).toBeCloseTo((short.waste.ozPerMeal * short.serviceDays) / 16, 8);
     expect(short.serviceDays).toBe(4);
+  });
+});
+
+describe("service dates without tray readings", () => {
+  it("preserves a deleted tray's service count and still counts a measured zero", () => {
+    const state = createSampleState();
+    const measured = { date: "2026-11-09", mealsServed: 20, sample: true };
+    const unsampled = { date: "2026-11-10", mealsServed: 400, sample: false };
+    const zero = { date: "2026-11-11", mealsServed: 30, sample: true };
+    const tray = state.trays[0];
+    const line = { ...tray.lines[0], fillFraction: 1, edibleFraction: 2 / 3, portionWeightOz: 6 };
+    const days = rollupDays({
+      days: [measured, unsampled, zero],
+      trays: [
+        { ...tray, serviceDate: measured.date, lines: [line] },
+        { ...tray, serviceDate: zero.date, lines: [{ ...line, fillFraction: 0 }] },
+      ],
+    });
+    expect(days[1]).toMatchObject({ ...unsampled, traysSampled: 0, waste: null });
+    expect(days[2]).toMatchObject({ traysSampled: 1, waste: { edibleOzPerMeal: 0, edibleLb: 0 } });
+
+    const [week] = rollupWeeks({ days, diversions: [], cookDown: [] });
+    expect(week).toMatchObject({
+      serviceDays: 3,
+      mealsServed: 450,
+      sampledDays: 2,
+      waste: { edibleLb: 5, inedibleLb: 2.5, ozPerMeal: 2, lbPerStudent: 0.25 },
+    });
+  });
+
+  it("shows an entirely unsampled service week without a waste trend or lost recovery", () => {
+    const state = createSampleState();
+    state.trays = state.trays.filter((tray) => tray.serviceDate < "2026-11-16" || tray.serviceDate > "2026-11-20");
+    const weekly = withWeekOverWeek(rollupWeeks({
+      days: rollupDays(state),
+      diversions: updateShareTablePounds(state.diversions, "2026-11-18", 2.5),
+      cookDown: allCookDown(state),
+    }));
+    expect(weekly[1]).toMatchObject({
+      serviceDays: 5,
+      mealsServed: state.days.slice(5, 10).reduce((sum, day) => sum + day.mealsServed, 0),
+      sampledDays: 0,
+      shortWeek: false,
+      waste: null,
+      ozPerMealDelta: null,
+      lbPerStudentDelta: null,
+      divertedLb: weekly[1].recoveredLb,
+      cookDownLb: 0,
+    });
+    expect(weekly[1].recoveredLb).toBeGreaterThanOrEqual(2.5);
+    expect(weekly[2].waste).not.toBeNull();
+    expect(weekly[2].ozPerMealDelta).toBeNull();
+    expect(weekly[2].lbPerStudentDelta).toBeNull();
+    expect(weekly[3].cookDownLb).toBeCloseTo(1.128, 2);
   });
 });
 
@@ -120,7 +174,8 @@ describe("share-table recovery", () => {
       serviceDays: 0,
       shortWeek: false,
       mealsServed: 0,
-      edibleLb: 0,
+      sampledDays: 0,
+      waste: null,
       ozPerMealDelta: null,
       lbPerStudentDelta: null,
       recoveredLb: 2.5,

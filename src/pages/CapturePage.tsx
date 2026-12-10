@@ -50,13 +50,13 @@ export function CapturePage() {
 
   const service = state.days.find((day) => day.date === serviceDate);
   const dayTrays = state.trays.filter((tray) => tray.serviceDate === serviceDate);
-  const rollup = service
+  const waste = service
     ? rollupDay({
         date: serviceDate,
         mealsServed: service.mealsServed,
         sample: service.sample,
         trays: state.trays,
-      })
+      }).waste
     : null;
   const photos = dayTrays.filter((tray) => tray.imageId || tray.photoDataUrl).slice(0, 6);
   const lastFriday = latestServiceDate(
@@ -353,7 +353,7 @@ export function CapturePage() {
 
       <section className="section">
         <h2>This service date</h2>
-        {dayTrays.length === 0 || !rollup ? (
+        {!waste ? (
           <EmptyState
             title="No trays on this date"
             body="Take a photo or log a sample tray to see totals for this day."
@@ -362,7 +362,7 @@ export function CapturePage() {
           <div className="day-summary">
             <p>
               <strong>{dayTrays.length} {dayTrays.length === 1 ? "tray" : "trays"} logged.</strong>{" "}
-              We estimate {formatLb(rollup.edibleLb)} of edible waste, about {formatOzPrecise(rollup.edibleOzPerMeal)} per meal.
+              We estimate {formatLb(waste.edibleLb)} of edible waste, about {formatOzPrecise(waste.edibleOzPerMeal)} per meal.
             </p>
             <button type="button" className="btn ghost" onClick={() => navigate(`/today?date=${serviceDate}`)}>
               See the day’s totals
