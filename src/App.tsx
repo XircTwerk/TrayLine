@@ -6,6 +6,7 @@ import { DemoPage } from "./pages/DemoPage";
 import { LedgerPage } from "./pages/LedgerPage";
 import { MenuPage } from "./pages/MenuPage";
 import { PlanPage } from "./pages/PlanPage";
+import { ProductionPage } from "./pages/ProductionPage";
 import { TrayPage } from "./pages/TrayPage";
 import { RouterProvider, useRouter } from "./router";
 import { StoreProvider } from "./store";
@@ -32,6 +33,7 @@ function Routes() {
   if (path === "/demo") return <DemoPage />;
   if (path === "/today") return <DashboardPage />;
   if (path === "/plan") return <PlanPage />;
+  if (path === "/production") return <ProductionPage />;
   if (path === "/ledger") return <LedgerPage />;
   if (path === "/menu") return <MenuPage />;
   return <CapturePage />;
