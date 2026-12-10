@@ -15,6 +15,7 @@ interface StoreValue {
   ) => void;
   deleteTray: (trayId: string) => void;
   updateServiceDay: (date: string, mealsServed: number) => void;
+  toggleRunout: (date: string, menuItemId: string) => void;
   updateSettings: (patch: Partial<MenuSettings>) => void;
   updateMenuItem: (item: MenuItem) => void;
   addMenuItem: () => void;
@@ -110,6 +111,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           days: current.days.map((day) => (day.date === date ? { ...day, mealsServed: meals } : day)),
         }));
       },
+      toggleRunout(date, menuItemId) {
+        setState((current) => {
+          if (!current.days.some((day) => day.date === date) || !current.menu.some((item) => item.id === menuItemId)) {
+            return current;
+          }
+          const marks = current.runouts ?? [];
+          const remaining = marks.filter((mark) => mark.date !== date || mark.menuItemId !== menuItemId);
+          const runouts = remaining.length === marks.length ? [...remaining, { date, menuItemId }] : remaining;
+          return { ...current, runouts };
+        });
+      },
       updateSettings(patch) {
         setState((current) => {
           const target = patch.targetLeftoverRate ?? current.settings.targetLeftoverRate;
@@ -160,6 +172,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           trays: [],
           diversions: [],
           production: [],
+          runouts: [],
           sampleHistory: false,
         }));
       },
