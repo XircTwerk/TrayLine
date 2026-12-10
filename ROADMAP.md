@@ -123,6 +123,9 @@ Not required for the deadline. Pick these up only after M3 is done and the freez
 - [x] Bring the public README and recording guide up to date.
   - Acceptance: The README links the live demo, the draft describes shipped tools, and the rehearsed script closes on the original 22% result even after logging a sample.
 
+- [x] Show when browser storage could not keep the latest tray data.
+  - Acceptance: A full or blocked save shows a persistent warning and retry. A quota fallback says the readings were saved without uploaded photos.
+
 ## Not doing
 
 - Accounts, student names, face photos, or a school directory.

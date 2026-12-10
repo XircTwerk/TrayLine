@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "../router";
 import { useStore } from "../store";
+import { ErrorNote } from "./States";
 
 const LINKS = [
   { href: "/", label: "Capture" },
@@ -58,7 +59,7 @@ function isActive(path: string, href: string): boolean {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { path, navigate } = useRouter();
-  const { state } = useStore();
+  const { state, saveStatus, retrySave } = useStore();
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(path);
   const sampleTrays = state.trays.some((tray) => tray.sample) || state.diversions.some((entry) => entry.sample);
@@ -116,7 +117,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </p>
         ) : (
           <p>
-            <strong>This browser only.</strong> Readings stay on this device until you clear them.
+            <strong>This browser only.</strong> TrayLine stores readings in this browser.
           </p>
         )}
       </div>
@@ -153,6 +154,16 @@ export function Shell({ children }: { children: ReactNode }) {
         </button>
       </nav>
       <main ref={mainRef} id="content" className="main" tabIndex={-1}>
+        {saveStatus !== "saved" ? (
+          <div className="storage-notice">
+            <ErrorNote
+              message={saveStatus === "saved-without-photos"
+                ? "Tray readings were saved. Uploaded photos are available in this tab until you reload."
+                : "This browser couldn’t save your changes. Keep this tab open and try saving again."}
+              onRetry={retrySave}
+            />
+          </div>
+        ) : null}
         {children}
       </main>
     </div>

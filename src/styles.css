@@ -397,6 +397,7 @@ legend { padding: 0 6px; color: var(--ink-soft); font-size: 0.85rem; }
   background: var(--terra-soft);
 }
 .error-box p { max-width: 55ch; color: var(--ink); }
+.storage-notice { margin-bottom: 16px; }
 .loading { display: flex; align-items: center; gap: 10px; }
 .scanner {
   width: 42px;
@@ -556,7 +557,7 @@ legend { padding: 0 6px; color: var(--ink-soft); font-size: 0.85rem; }
 .plan-print-note { display: none; }
 
 @media print {
-  .bottom-nav, .topbar, .capture-actions, .skip-link { display: none !important; }
+  .bottom-nav, .topbar, .capture-actions, .skip-link, .storage-notice { display: none !important; }
   .sample-banner, .main { margin: 0; }
   body { background: white; }
 

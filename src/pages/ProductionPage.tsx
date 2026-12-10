@@ -89,7 +89,7 @@ function ProductionCount({
         }
         onSave(nextCount);
         setCount(nextCount?.toString() ?? "");
-        setMessage(nextCount === null ? "Count cleared." : "Count saved.");
+        setMessage(nextCount === null ? "Count cleared." : "Count updated.");
       }}
     >
       <h2>{item.name}</h2>

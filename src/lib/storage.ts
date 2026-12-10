@@ -30,18 +30,22 @@ export function loadState(): AppState {
   }
 }
 
-export function saveState(state: AppState): void {
+export type SaveStatus = "saved" | "saved-without-photos" | "not-saved";
+
+export function saveState(state: AppState): SaveStatus {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
+    return "saved";
   } catch {
-    const slim: AppState = {
-      ...state,
-      trays: state.trays.map((tray) => ({ ...tray, photoDataUrl: null })),
-    };
+    const hasPhotos = state.trays.some((tray) => tray.photoDataUrl);
+    const fallback: AppState = hasPhotos
+      ? { ...state, trays: state.trays.map((tray) => tray.photoDataUrl ? { ...tray, photoDataUrl: null } : tray) }
+      : state;
     try {
-      localStorage.setItem(KEY, JSON.stringify(slim));
+      localStorage.setItem(KEY, JSON.stringify(fallback));
+      return hasPhotos ? "saved-without-photos" : "saved";
     } catch {
-      // Keep the visit in memory when storage is full or blocked.
+      return "not-saved";
     }
   }
 }
