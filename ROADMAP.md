@@ -138,7 +138,7 @@ Not required for the deadline. Pick these up only after M3 is done and the freez
 - [x] Make the cook plan’s leftover-buffer explanation read naturally.
   - Acceptance: Plan and the walkthrough introduce the selected buffer without an awkward article. The seeded 22% headline and arithmetic stay intact.
 
-- [ ] Run TrayLine quality checks automatically in GitHub Actions.
+- [x] Run TrayLine quality checks automatically in GitHub Actions.
   - Acceptance: A hosted pull-request check uses Node 22 and the lockfile and passes tests, lint, and production build without an application key. The same workflow also targets pushes to main.
 
 ## Not doing
