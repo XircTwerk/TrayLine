@@ -6,7 +6,7 @@ import {
   mean,
 } from "./estimation";
 import { countWord, formatPct, pluralUnit } from "./format";
-import type { FoodCategory, MenuItem, MenuSettings, ProductionRecord, TrayRecord, Weekday } from "../types";
+import type { FoodCategory, MenuItem, MenuSettings, ProductionRecord, ServiceRunout, TrayRecord, Weekday } from "../types";
 
 export const MIN_TRAYS_FOR_PLAN = 8;
 
@@ -72,6 +72,7 @@ export interface CookRecommendation {
   habitualBatches: number;
   lastCookedBatches: number | null;
   lastCookedDate: string | null;
+  lastServiceRanOut: boolean;
   recommendedBatches: number;
   batchesFewer: number;
   targetRate: number;
@@ -92,7 +93,11 @@ export function planHeadline(rec: {
   habitualBatches: number;
   batchesFewer: number;
   ready: boolean;
+  lastServiceRanOut?: boolean;
 }): string {
+  if (rec.lastServiceRanOut) {
+    return `The line ran out of ${rec.name.toLowerCase()} last ${rec.weekdayName}. Keep ${rec.habitualBatches} ${pluralUnit(rec.batchUnit, rec.habitualBatches)} for now.`;
+  }
   if (!rec.ready || rec.leftoverRate === null) {
     return `${rec.name} needs more trays before the plan changes.`;
   }
@@ -118,7 +123,11 @@ export function planReasoning(rec: {
   excessRate: number;
   rawCut: number;
   ready: boolean;
+  lastServiceRanOut?: boolean;
 }): string {
+  if (rec.lastServiceRanOut) {
+    return "Consider preparing more if you expect the same demand. Adjust the usual batches in Menu setup after reviewing what ran out.";
+  }
   if (!rec.ready || rec.leftoverRate === null) {
     return `TrayLine uses at least ${MIN_TRAYS_FOR_PLAN} trays with ${rec.name.toLowerCase()} before suggesting a change. So far, there are ${rec.traysWithItem}.`;
   }
@@ -141,6 +150,7 @@ export function buildCookPlan(input: {
   settings: MenuSettings;
   dates: string[];
   historyDates: string[];
+  runouts?: ServiceRunout[];
 }): CookRecommendation[] {
   const targetRate = clamp01(input.settings.targetLeftoverRate);
   const recommendations: CookRecommendation[] = [];
@@ -169,7 +179,10 @@ export function buildCookPlan(input: {
         leftoverRate: ready && rate !== null ? rate : 0,
         targetRate,
       });
-      const applied = ready ? cut : { ...cut, recommendedBatches: habitualBatches, batchesFewer: 0, excessRate: 0, rawCut: 0 };
+      const lastServiceRanOut = input.runouts?.some((mark) => mark.date === lastDate && mark.menuItemId === item.id) ?? false;
+      const applied = ready && !lastServiceRanOut
+        ? cut
+        : { ...cut, recommendedBatches: habitualBatches, batchesFewer: 0, excessRate: 0, rawCut: 0 };
       const meanConfidence = mean(lines.map((line) => line.confidence)) ?? 0;
       const meanEdible = mean(lines.map((line) => line.edibleFraction)) ?? 1;
       const portionWeightOz = mean(lines.map((line) => line.portionWeightOz)) ?? item.portionWeightOz;
@@ -189,6 +202,7 @@ export function buildCookPlan(input: {
         excessRate: applied.excessRate,
         rawCut: applied.rawCut,
         ready,
+        lastServiceRanOut,
       };
 
       recommendations.push({
@@ -208,6 +222,7 @@ export function buildCookPlan(input: {
         habitualBatches,
         lastCookedBatches: lastDate ? (lastRecord?.batchesCooked ?? habitualBatches) : null,
         lastCookedDate: lastDate,
+        lastServiceRanOut,
         recommendedBatches: applied.recommendedBatches,
         batchesFewer: applied.batchesFewer,
         targetRate,

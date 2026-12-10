@@ -106,7 +106,7 @@ What already exists: focus-visible rings and `prefers-reduced-motion` in `src/st
 
 Not required for the deadline. Pick these up only after M3 is done and the freeze has not started.
 
-- [ ] A one-tap “line ran out” mark so a later plan can recommend more food.
+- [x] A one-tap “line ran out” mark so a later plan can recommend more food.
 - [ ] A known-weight reference tray to check the portion table against a scale.
 - [ ] A production screen where the cook records batches actually cooked.
 - [ ] Share-table pounds entered in the same pass as the scrap photos.

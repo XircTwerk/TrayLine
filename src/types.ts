@@ -70,6 +70,11 @@ export interface ServiceDay {
   sample: boolean;
 }
 
+export interface ServiceRunout {
+  date: string;
+  menuItemId: string;
+}
+
 export interface ProductionRecord {
   date: string;
   menuItemId: string;
@@ -132,6 +137,7 @@ export interface AppState {
   settings: MenuSettings;
   days: ServiceDay[];
   production: ProductionRecord[];
+  runouts?: ServiceRunout[];
   trays: TrayRecord[];
   diversions: DiversionEntry[];
   /** True while the fictional multi-week history is loaded. */

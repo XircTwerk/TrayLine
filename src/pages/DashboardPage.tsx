@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { CategoryMeters, WasteBars } from "../components/Charts";
 import { EmptyState, PageHeader } from "../components/States";
-import { formatLongDate, formatShortDate } from "../lib/dates";
+import { formatLongDate, formatShortDate, weekdayOf } from "../lib/dates";
 import { confidenceLabel, formatConfidence, formatLb, formatOzPrecise, formatPct } from "../lib/format";
 import { rollupDays } from "../lib/ledger";
 import { useRouter } from "../router";
@@ -10,7 +10,7 @@ import { CATEGORY_LABEL } from "../types";
 
 export function DashboardPage() {
   const { navigate, searchParams } = useRouter();
-  const { state, updateServiceDay } = useStore();
+  const { state, updateServiceDay, toggleRunout } = useStore();
   const days = useMemo(() => rollupDays(state), [state]);
   const requested = searchParams.get("date");
   const selected = days.some((day) => day.date === requested) ? requested : days[days.length - 1]?.date;
@@ -35,6 +35,8 @@ export function DashboardPage() {
   const index = days.findIndex((item) => item.date === day.date);
   const earlier = index > 0 ? days[index - 1] : null;
   const later = index < days.length - 1 ? days[index + 1] : null;
+  const weekday = weekdayOf(day.date);
+  const offered = weekday ? state.menu.filter((item) => item.plannedBatches[weekday] > 0) : [];
 
   return (
     <div className="page">
@@ -98,6 +100,29 @@ export function DashboardPage() {
           onChange={(event) => updateServiceDay(day.date, Number(event.target.value))}
         />
       </label>
+
+      {offered.length > 0 ? (
+        <section className="section">
+          <h2>What ran out?</h2>
+          <p className="quiet">Mark each item that ran out on this service date. Tap it again to clear the mark.</p>
+          <div className="capture-actions">
+            {offered.map((item) => {
+              const marked = state.runouts?.some((mark) => mark.date === day.date && mark.menuItemId === item.id) ?? false;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={marked ? "btn primary" : "btn ghost"}
+                  aria-pressed={marked}
+                  onClick={() => toggleRunout(day.date, item.id)}
+                >
+                  {item.name}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       <section className="section">
         <h2>{formatLongDate(day.date)} by category</h2>

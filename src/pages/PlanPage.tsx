@@ -19,6 +19,7 @@ export function PlanPage() {
         settings: state.settings,
         dates,
         historyDates: state.days.map((day) => day.date),
+        runouts: state.runouts,
       }),
     [state, dates],
   );
@@ -71,6 +72,15 @@ export function PlanPage() {
         <p className="callout">
           {biggest.headline} That’s the largest estimated reduction at about {formatLb(biggest.avoidedEdibleLb)} of edible waste.
         </p>
+      ) : null}
+
+      {plan.some((item) => item.lastServiceRanOut) ? (
+        <section className="callout">
+          <p>A line ran out at the last matching service. Review the item before setting the next batch count.</p>
+          <button type="button" className="btn ghost" onClick={() => navigate("/menu")}>
+            Review usual batches
+          </button>
+        </section>
       ) : null}
 
       {dates.map((date) => {
